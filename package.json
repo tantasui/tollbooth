@@ -1,0 +1,23 @@
+{
+  "name": "tollbooth",
+  "private": true,
+  "description": "Developer tooling for agent payments (x402 / MPP) on Stellar",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "gen:types": "pnpm --filter @tollbooth/shared gen:types",
+    "check:types": "pnpm --filter @tollbooth/shared check:types",
+    "tester": "tsx packages/tester/src/cli.ts",
+    "web": "pnpm --filter @tollbooth/web dev",
+    "postinstall": "pnpm --filter @tollbooth/shared build",
+    "explorer": "cargo run -q -p tollbooth-classifier --"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}
