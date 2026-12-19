@@ -7,18 +7,20 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"apps/web: no tests yet\""
+    "test": "vitest run"
   },
   "dependencies": {
     "@tollbooth/shared": "workspace:*",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@tollbooth/tester": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
   }
 }

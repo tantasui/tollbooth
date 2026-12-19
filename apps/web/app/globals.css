@@ -41,3 +41,22 @@ td ul { margin: 0; padding-left: 1rem; }
 .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .muted { color: var(--muted); }
 .report td:first-child { width: 5rem; }
 table.wide code { white-space: nowrap; }
+.url-form { display: flex; gap: 0.5rem; margin: 1.25rem 0 0.5rem; }
+.url-form input { flex: 1; min-width: 0; padding: 0.625rem 0.75rem; border: 1px solid var(--line); border-radius: 0.5rem;
+  background: var(--card); color: var(--fg); font: inherit; }
+button { padding: 0.625rem 1rem; border-radius: 0.5rem; border: 1px solid var(--accent); background: var(--accent);
+  color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+button.secondary { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.pay-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.error { color: var(--bad); }
+.target { word-break: break-all; }
+.score-box { text-align: right; }
+h3.group { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.04em; margin: 1.25rem 0 0.5rem; }
+.cards.cards { margin: 0; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 0.75rem; }
+.check-card { border: 1px solid var(--line); border-left-width: 3px; border-radius: 0.5rem; padding: 0.75rem; background: var(--bg); color: var(--fg); }
+.check-card.ok { border-left-color: var(--ok); } .check-card.warn { border-left-color: var(--warn); }
+.check-card.bad { border-left-color: var(--bad); } .check-card.muted { border-left-color: var(--line); }
+.check-card header { display: flex; gap: 0.5rem; align-items: center; }
+.check-card p { margin: 0.5rem 0; font-size: 0.875rem; overflow-wrap: anywhere; }
+.share { margin-top: 1.25rem; font-size: 0.875rem; }

@@ -1,42 +1,58 @@
-import type { CheckStatus } from "@tollbooth/shared/types";
+import type { Metadata } from "next";
+import { runCheck } from "@tollbooth/tester";
+import type { CheckReport } from "@tollbooth/shared/types";
+import { assertPublicUrl, guardedFetch } from "@/lib/guard";
+import { decodeReport, encodeReport } from "@/lib/share";
 import { sampleReports } from "@/lib/fixtures";
+import { PayForm } from "./PayButton";
+import { Report } from "./Report";
 
-const badge: Record<CheckStatus, string> = { pass: "ok", warn: "warn", fail: "bad", skip: "muted" };
+export const metadata: Metadata = { title: "Tester · Tollbooth" };
+export const dynamic = "force-dynamic";
 
-export default function CheckPage() {
-  const reports = sampleReports();
+type Search = Promise<{ url?: string; r?: string }>;
+
+export default async function CheckPage({ searchParams }: { searchParams: Search }) {
+  const { url = "", r } = await searchParams;
+  let report: CheckReport | undefined;
+  let error: string | undefined;
+
+  if (r) {
+    report = decodeReport(r);
+    if (!report) error = "This share link is damaged or not a valid report.";
+  } else if (url) {
+    try {
+      const target = await assertPublicUrl(url);
+      report = (await runCheck(target.toString(), { fetch: guardedFetch })).report;
+    } catch (e) {
+      error = (e as Error).message;
+    }
+  }
+
+  const payEnabled = Boolean(process.env.TOLLBOOTH_WEB_SECRET);
+  const cap = Math.min(Number(process.env.TOLLBOOTH_WEB_MAX ?? "0.01"), 0.05).toString();
+  const example = sampleReports()[0];
+
   return (
     <>
       <h1>Tester</h1>
-      <p className="notice">
-        Synthetic sample reports. Live checks are not implemented yet (<code>tollbooth check</code>).
+      <p className="lede">
+        Paste an x402 or MPP endpoint. <strong>Check</strong> reads the 402 challenge and never pays.{" "}
+        <strong>Pay on testnet</strong> makes one real testnet payment and verifies it on-chain.
       </p>
-      {reports.map(({ file, data: r }) => (
-        <section key={file} className="report">
-          <div className="report-head">
-            <div>
-              <code>{r.url}</code>
-              <div className="meta">
-                {r.protocol} · {r.network} · {r.checkedAt} · {r.timings.totalMs} ms
-              </div>
-            </div>
-            <div className={`score ${r.score >= 80 ? "ok" : r.score >= 50 ? "warn" : "bad"}`}>
-              {r.score}
-            </div>
-          </div>
-          <table>
-            <tbody>
-              {r.checks.map((c) => (
-                <tr key={c.id}>
-                  <td><span className={`badge ${badge[c.status]}`}>{c.status}</span></td>
-                  <td>{c.title}<div className="meta">{c.detail}</div></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="meta">fixture: {file}</div>
-        </section>
-      ))}
+      <form method="get" action="/check" className="url-form">
+        <input type="url" name="url" required placeholder="https://api.example.com/paid" defaultValue={report?.url ?? url} aria-label="Endpoint URL" />
+        <button type="submit">Check</button>
+      </form>
+      <PayForm url={report?.url ?? url} enabled={payEnabled} cap={cap} />
+      {error && <p className="error">{error}</p>}
+      {report && <Report report={report} shareHref={`/check?r=${encodeReport(report)}`} />}
+      {!report && !error && example && (
+        <p className="meta">
+          No URL yet? <a href={`/check?r=${encodeReport(example.data)}`}>See an example report</a> (synthetic data from{" "}
+          <code>shared/fixtures</code>). Same checks from a terminal: <code>pnpm tester check &lt;url&gt;</code>.
+        </p>
+      )}
     </>
   );
 }
