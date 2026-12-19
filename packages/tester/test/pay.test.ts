@@ -22,10 +22,11 @@ async function payX(fault: X402Fault, extra: Partial<typeof fast> = {}) {
   valid(r);
   return { r, m };
 }
+// Short-lived challenges, so the expiry test (which waits for `expires`) stays fast.
 async function payM(fault: MppFault, extra: Partial<typeof fast> = {}) {
-  const m = await startMockMpp(fault);
+  const m = await startMockMpp(fault, undefined, { challengeTtlMs: 150 });
   closers.push(m.close);
-  const r = await payMppCharge(m.url, fakeMppPayer(), { ...fast, ...extra, chain: m.chain });
+  const r = await payMppCharge(m.url, fakeMppPayer(), { ...fast, expiryWaitMs: 1_000, expiryMarginMs: 20, ...extra, chain: m.chain });
   valid(r);
   return { r, m };
 }
@@ -80,7 +81,9 @@ describe("pay: x402", () => {
 describe("pay: MPP charge", () => {
   it("pays a well-behaved endpoint", async () => {
     const { r } = await payM("none");
-    expect(r.checks.filter((c) => c.status === "fail" || c.status === "warn")).toEqual([]);
+    // mpp.expires warns because these test challenges live 150 ms on purpose.
+    expect(r.checks.filter((c) => (c.status === "fail" || c.status === "warn") && c.id !== "mpp.expires")).toEqual([]);
+    expect(status(r, "expiry.rejected")).toBe("pass");
     expect(status(r, "mpp.receipt")).toBe("pass");
     expect(status(r, "onchain.transfer")).toBe("pass");
   });
@@ -93,6 +96,16 @@ describe("pay: MPP charge", () => {
   ])("catches %s → %s is %s", async (fault, id, expected) => {
     const { r } = await payM(fault);
     expect(status(r, id)).toBe(expected);
+  });
+});
+
+describe("pay: MPP charge expiry", () => {
+  it("skips, with the flag to use, when the challenge outlives the wait cap", async () => {
+    const m = await startMockMpp("none"); // 300 s challenges
+    closers.push(m.close);
+    const r = await payMppCharge(m.url, fakeMppPayer(), { ...fast, expiryWaitMs: 1_000, chain: m.chain });
+    expect(status(r, "expiry.rejected")).toBe("skip");
+    expect(r.checks.find((c) => c.id === "expiry.rejected")?.detail).toMatch(/--expiry-wait \d+/);
   });
 });
 

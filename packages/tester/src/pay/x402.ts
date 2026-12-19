@@ -3,7 +3,7 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import type { CheckReport } from "@tollbooth/shared";
 import { Checks, errMsg, timed } from "../checks.js";
-import { makeChainFor, makeFetch, requestInit, type RunOptions } from "../context.js";
+import { PAY_TIMEOUT_MS, makeChainFor, makeFetch, requestInit, type RunOptions } from "../context.js";
 import { runCheck } from "../check.js";
 import { computeScore } from "../score.js";
 import { guardPayment, type PayOptions } from "./guard.js";
@@ -20,7 +20,7 @@ export async function payX402(url: string, payer: X402Payer, o: RunOptions & Pay
   const report = base.report;
   const c = new Checks();
   c.list.push(...report.checks);
-  const fetch = makeFetch(o);
+  const fetch = makeFetch(o, PAY_TIMEOUT_MS);
   const chain = makeChainFor(o)(base.x402?.network);
   const a = base.x402;
   const finish = (extra: Partial<CheckReport["timings"]> = {}, txHash?: string): CheckReport => ({
@@ -137,7 +137,7 @@ async function expiryTestX402(c: Checks, url: string, payer: X402Payer, pr: NonN
   }
   await sleep(waitMs);
   try {
-    const r = await makeFetch(o)(url, requestInit(o, { "PAYMENT-SIGNATURE": encodePaymentSignatureHeader(p) }));
+    const r = await makeFetch(o, PAY_TIMEOUT_MS)(url, requestInit(o, { "PAYMENT-SIGNATURE": encodePaymentSignatureHeader(p) }));
     await r.body?.cancel().catch(() => undefined);
     if (r.ok) c.fail(id, title, `A payment whose authorization expired (~${shortS}s expiry, sent ${Math.round(waitMs / 1000)}s later) got HTTP ${r.status}.`);
     else c.pass(id, title, `Authorization signed with a ~${shortS}s expiry and sent ${Math.round(waitMs / 1000)}s later got HTTP ${r.status}.`);

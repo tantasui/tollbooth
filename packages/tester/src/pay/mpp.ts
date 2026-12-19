@@ -1,7 +1,7 @@
-import { Receipt } from "mppx";
+import { Challenge, Receipt } from "mppx";
 import type { CheckReport } from "@tollbooth/shared";
 import { Checks, errMsg, timed } from "../checks.js";
-import { makeChainFor, makeFetch, requestInit, type RunOptions } from "../context.js";
+import { PAY_TIMEOUT_MS, makeChainFor, makeFetch, requestInit, type RunOptions } from "../context.js";
 import { runCheck } from "../check.js";
 import { computeScore } from "../score.js";
 import { decodeEnvelope } from "../stellar/chain.js";
@@ -16,7 +16,7 @@ const HASH = /^[0-9a-f]{64}$/;
 
 function base(url: string, o: RunOptions & PayOptions) {
   const t0 = performance.now() - (o.pre?.report.timings.totalMs ?? 0);
-  return { t0, fetch: makeFetch(o), checkP: o.pre ? Promise.resolve(o.pre) : runCheck(url, o) };
+  return { t0, fetch: makeFetch(o, PAY_TIMEOUT_MS), checkP: o.pre ? Promise.resolve(o.pre) : runCheck(url, o) };
 }
 
 function readReceipt(c: Checks, res: Response, id: string): string | undefined {
@@ -85,19 +85,37 @@ export async function payMppCharge(url: string, payer: MppPayer, o: RunOptions &
   if (o.expiryTest !== false) {
     const id = "expiry.rejected";
     const title = "Expired payment is rejected";
+    // @stellar/mpp clients bound the transaction by the challenge's `expires` when it has one,
+    // and only fall back to the `timeout` option without it. So the honest test is: sign
+    // against a fresh challenge, wait until it has expired, then send.
     // feePayer (sponsored) servers rebuild the tx; the auth entry then expires
-    // ~ceil(timeout/5)+10 ledgers out (@stellar/mpp), so wait longer.
+    // ~ceil(timeout/5)+10 ledgers out (@stellar/mpp), so the no-expires wait is longer.
     const sponsored = (a.challenge?.request as { methodDetails?: { feePayer?: boolean } } | undefined)?.methodDetails?.feePayer === true;
-    const waitMs = o.expiryWaitMs ?? (sponsored ? 90_000 : 30_000);
     try {
       const ch2 = await fetch(url, requestInit(o));
+      const expiresAt = Date.parse(Challenge.fromResponse(ch2).expires ?? "");
       const shortS = o.shortExpirySeconds ?? 1;
+      let waitMs: number;
+      let what: string;
+      if (Number.isFinite(expiresAt)) {
+        waitMs = Math.max(0, expiresAt - Date.now()) + (o.expiryMarginMs ?? 6_000);
+        what = `A payment signed against a challenge that expires at ${new Date(expiresAt).toISOString()}, sent ${Math.round(waitMs / 1000)}s later`;
+        const cap = o.expiryWaitMs ?? 60_000;
+        if (waitMs > cap) {
+          await ch2.body?.cancel().catch(() => undefined);
+          c.skip(id, title, `Skipped: the challenge is valid for ${Math.round((expiresAt - Date.now()) / 1000)}s, and @stellar/mpp payments are bound to it, so the test must wait that long. Run with --expiry-wait ${Math.ceil(waitMs / 1000) * 1000 + 10_000} to include it.`);
+          return finish({ settleMs }, txHash);
+        }
+      } else {
+        waitMs = o.expiryWaitMs ?? (sponsored ? 90_000 : 30_000);
+        what = `A payment signed with a ${shortS}s timeout and sent ${Math.round(waitMs / 1000)}s later`;
+      }
       const stale = await payer.createCredential(ch2, { shortTimeoutSeconds: shortS });
       await sleep(waitMs);
       const r = await fetch(url, requestInit(o, { Authorization: stale }));
       await r.body?.cancel().catch(() => undefined);
-      if (r.ok) c.fail(id, title, `A payment signed with a ${shortS}s timeout and sent ${Math.round(waitMs / 1000)}s later got HTTP ${r.status}.`);
-      else c.pass(id, title, `A payment signed with a ${shortS}s timeout and sent ${Math.round(waitMs / 1000)}s later got HTTP ${r.status}.`);
+      if (r.ok) c.fail(id, title, `${what} got HTTP ${r.status}.`);
+      else c.pass(id, title, `${what} got HTTP ${r.status}.`);
     } catch (e) {
       c.warn(id, title, `Could not run the expiry test: ${errMsg(e)}`);
     }

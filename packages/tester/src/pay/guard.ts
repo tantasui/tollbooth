@@ -14,8 +14,14 @@ export interface PayOptions {
   expiryTest?: boolean;
   /** Expiry used for the expiry test's payment (default 5 s x402, 1 s MPP). */
   shortExpirySeconds?: number;
-  /** How long to wait before sending the short-expiry payment. */
+  /**
+   * x402 and MPP challenges without `expires`: how long to wait before sending the
+   * short-expiry payment. MPP challenges with `expires`: the most the test may wait for the
+   * challenge to expire before it is skipped (default 60 s).
+   */
   expiryWaitMs?: number;
+  /** MPP: extra wait after the challenge's `expires`, for ledger close (default 6000 ms). */
+  expiryMarginMs?: number;
   /** How long to wait for the tx to show up on-chain. */
   txWaitMs?: number;
   txPollMs?: number;

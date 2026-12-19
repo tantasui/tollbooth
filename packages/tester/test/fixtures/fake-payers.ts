@@ -27,7 +27,9 @@ export function fakeMppPayer(): MppPayer & { cumulative(): bigint } {
       const id = /id="([^"]+)"/.exec(wa)?.[1] ?? "none";
       const amount = BigInt(/"amount":"(\d+)"/.exec(Buffer.from(/request="([^"]+)"/.exec(wa)?.[1] ?? "", "base64url").toString())?.[1] ?? "0");
       if (o.action !== "close") cumulative += amount;
-      const exp = Date.now() + (o.shortTimeoutSeconds ?? 180) * 1000;
+      // Like @stellar/mpp: the challenge's `expires` wins over the timeout option.
+      const expires = Date.parse(/expires="([^"]+)"/.exec(wa)?.[1] ?? "");
+      const exp = Number.isFinite(expires) ? expires : Date.now() + (o.shortTimeoutSeconds ?? 180) * 1000;
       return `Payment fake:${id}:${++n}:${exp}:${o.action ?? "voucher"}:${cumulative}`;
     },
   };

@@ -33,7 +33,7 @@ export interface MockMpp {
   close(): Promise<void>;
 }
 
-export async function startMockMpp(fault: MppFault = "none", chain = new FakeChain()): Promise<MockMpp> {
+export async function startMockMpp(fault: MppFault = "none", chain = new FakeChain(), o: { challengeTtlMs?: number } = {}): Promise<MockMpp> {
   const session = fault.startsWith("session");
   const amount = session ? "10000" : "100000";
   if (session) chain.contracts.set(CHANNEL, { token: USDC_TESTNET, to: PAYEE.publicKey(), withdrawn: 0n });
@@ -52,7 +52,7 @@ export async function startMockMpp(fault: MppFault = "none", chain = new FakeCha
           ...(fault === "no-network" ? {} : { methodDetails: { network: "stellar:testnet" } }),
         };
     const expires =
-      fault === "no-expires" ? undefined : new Date(Date.now() + (fault === "expired-challenge" ? -60_000 : 300_000)).toISOString();
+      fault === "no-expires" ? undefined : new Date(Date.now() + (fault === "expired-challenge" ? -60_000 : (o.challengeTtlMs ?? 300_000))).toISOString();
     return Challenge.serialize(
       Challenge.from({ id: randomUUID(), realm: "mock-mpp", method: "stellar", intent: session ? "channel" : "charge", request, ...(expires ? { expires } : {}) }),
     );

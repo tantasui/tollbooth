@@ -39,11 +39,29 @@ export function makeChainFor(o: RunOptions): ChainFor {
   };
 }
 
-export function makeFetch(o: RunOptions): FetchLike {
+/**
+ * fetch with a deadline for the response headers. The timer is cleared once headers arrive:
+ * AbortSignal.timeout() would keep running and later abort an unread body, which surfaces as
+ * an unhandled rejection (seen live during the expiry test's wait).
+ * Default 20 s; pay commands pass a longer one because paid requests include settlement.
+ */
+export function makeFetch(o: RunOptions, defaultTimeoutMs = 20_000): FetchLike {
   const base = o.fetch ?? globalThis.fetch;
-  const timeoutMs = o.timeoutMs ?? 20_000;
-  return (input, init) => base(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(timeoutMs) });
+  const timeoutMs = o.timeoutMs ?? defaultTimeoutMs;
+  return async (input, init) => {
+    if (init?.signal) return base(input, init);
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(new DOMException(`no response within ${timeoutMs} ms`, "TimeoutError")), timeoutMs);
+    try {
+      return await base(input, { ...init, signal: ac.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 }
+
+/** Paid requests wait for on-chain settlement (@stellar/mpp polls up to 20 s by default). */
+export const PAY_TIMEOUT_MS = 90_000;
 
 export function requestInit(o: RunOptions, extra: Record<string, string> = {}): RequestInit {
   return {
