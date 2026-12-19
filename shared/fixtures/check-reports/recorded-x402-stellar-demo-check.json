@@ -1,0 +1,137 @@
+{
+  "url": "https://stellar.org/x402-demo/api/protected/testnet",
+  "protocol": "x402",
+  "network": "stellar:testnet",
+  "checkedAt": "2026-12-19T12:18:15.267Z",
+  "checks": [
+    {
+      "id": "http.reachable",
+      "title": "Endpoint is reachable",
+      "status": "pass",
+      "detail": "GET https://stellar.org/x402-demo/api/protected/testnet answered HTTP 402 in 169 ms."
+    },
+    {
+      "id": "challenge.status-402",
+      "title": "Unpaid request returns 402",
+      "status": "pass",
+      "detail": "HTTP 402 Payment Required."
+    },
+    {
+      "id": "protocol.detected",
+      "title": "Payment protocol detected",
+      "status": "pass",
+      "detail": "x402 (PAYMENT-REQUIRED header)."
+    },
+    {
+      "id": "x402.header.decode",
+      "title": "PAYMENT-REQUIRED header decodes",
+      "status": "pass",
+      "detail": "Header is base64-encoded JSON."
+    },
+    {
+      "id": "x402.version",
+      "title": "x402Version is 2",
+      "status": "pass",
+      "detail": "x402Version: 2."
+    },
+    {
+      "id": "x402.schema",
+      "title": "Required fields present",
+      "status": "pass",
+      "detail": "PaymentRequired matches the x402 v2 schema (@x402/core)."
+    },
+    {
+      "id": "x402.resource",
+      "title": "resource.url names the endpoint",
+      "status": "pass",
+      "detail": "https://stellar.org/x402-demo/api/protected/testnet"
+    },
+    {
+      "id": "x402.accepts",
+      "title": "accepts[] offers a Stellar option",
+      "status": "pass",
+      "detail": "1 of 1 options on Stellar; checking exact on stellar:testnet."
+    },
+    {
+      "id": "x402.scheme",
+      "title": "Scheme is supported",
+      "status": "pass",
+      "detail": "scheme: exact (the only scheme defined for Stellar)."
+    },
+    {
+      "id": "network.id",
+      "title": "Network id is valid",
+      "status": "pass",
+      "detail": "stellar:testnet (CAIP-2)."
+    },
+    {
+      "id": "asset.strkey",
+      "title": "Asset is a contract address",
+      "status": "pass",
+      "detail": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA is a valid contract strkey."
+    },
+    {
+      "id": "asset.usdc",
+      "title": "Asset is the network's USDC",
+      "status": "pass",
+      "detail": "USDC contract for stellar:testnet."
+    },
+    {
+      "id": "asset.sep41",
+      "title": "Asset implements SEP-41",
+      "status": "pass",
+      "detail": "decimals()=7, symbol()=USDC, name()=USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 read on-chain."
+    },
+    {
+      "id": "payto.valid",
+      "title": "Recipient address is valid",
+      "status": "pass",
+      "detail": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W is a valid account address."
+    },
+    {
+      "id": "payto.trustline",
+      "title": "Recipient can receive the asset",
+      "status": "pass",
+      "detail": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W holds a USDC trustline (balance() answered)."
+    },
+    {
+      "id": "price.sane",
+      "title": "Price is sane",
+      "status": "pass",
+      "detail": "0.01 USDC per request (100000 atomic)."
+    },
+    {
+      "id": "timeout.sane",
+      "title": "Timeout is sane",
+      "status": "pass",
+      "detail": "300s (≈60 ledgers)."
+    },
+    {
+      "id": "x402.fees-sponsored",
+      "title": "Fees are sponsored",
+      "status": "pass",
+      "detail": "extra.areFeesSponsored: true."
+    },
+    {
+      "id": "facilitator.supported",
+      "title": "Facilitator supports this network and scheme",
+      "status": "pass",
+      "detail": "https://www.x402.org/facilitator/supported lists x402 v2 exact on stellar:testnet (495 ms).",
+      "evidence": {
+        "kind": {
+          "x402Version": 2,
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "extra": {
+            "areFeesSponsored": true
+          }
+        }
+      }
+    }
+  ],
+  "timings": {
+    "challengeMs": 169,
+    "totalMs": 1048
+  },
+  "score": 100
+}

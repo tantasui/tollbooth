@@ -31,7 +31,8 @@ export default async function CheckPage({ searchParams }: { searchParams: Search
 
   const payEnabled = Boolean(process.env.TOLLBOOTH_WEB_SECRET);
   const cap = Math.min(Number(process.env.TOLLBOOTH_WEB_MAX ?? "0.01"), 0.05).toString();
-  const example = sampleReports()[0];
+  // A real recorded run (shared/fixtures/check-reports/recorded-*), not synthetic data.
+  const example = sampleReports().find((r) => r.file === "recorded-x402-stellar-demo-check.json");
 
   return (
     <>
@@ -49,8 +50,8 @@ export default async function CheckPage({ searchParams }: { searchParams: Search
       {report && <Report report={report} shareHref={`/check?r=${encodeReport(report)}`} />}
       {!report && !error && example && (
         <p className="meta">
-          No URL yet? <a href={`/check?r=${encodeReport(example.data)}`}>See an example report</a> (synthetic data from{" "}
-          <code>shared/fixtures</code>). Same checks from a terminal: <code>pnpm tester check &lt;url&gt;</code>.
+          No URL yet? <a href={`/check?r=${encodeReport(example.data)}`}>See a real report</a> (Stellar&apos;s x402 demo, recorded
+          on testnet). Same checks from a terminal: <code>pnpm tester check &lt;url&gt;</code>.
         </p>
       )}
     </>

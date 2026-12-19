@@ -1,0 +1,201 @@
+{
+  "url": "http://127.0.0.1:8788/paid",
+  "protocol": "mpp-charge",
+  "network": "stellar:testnet",
+  "checkedAt": "2026-12-19T12:47:03.781Z",
+  "checks": [
+    {
+      "id": "http.reachable",
+      "title": "Endpoint is reachable",
+      "status": "pass",
+      "detail": "GET http://127.0.0.1:8788/paid answered HTTP 402 in 20 ms."
+    },
+    {
+      "id": "challenge.status-402",
+      "title": "Unpaid request returns 402",
+      "status": "pass",
+      "detail": "HTTP 402 Payment Required."
+    },
+    {
+      "id": "protocol.detected",
+      "title": "Payment protocol detected",
+      "status": "pass",
+      "detail": "MPP (WWW-Authenticate: Payment)."
+    },
+    {
+      "id": "mpp.header.parse",
+      "title": "WWW-Authenticate: Payment parses",
+      "status": "pass",
+      "detail": "1 challenge(s) parsed (mppx)."
+    },
+    {
+      "id": "mpp.method",
+      "title": "A challenge uses the stellar method",
+      "status": "pass",
+      "detail": "method=\"stellar\", intent=\"charge\", realm=\"127.0.0.1\"."
+    },
+    {
+      "id": "mpp.expires",
+      "title": "Challenge has a sane expiry",
+      "status": "pass",
+      "detail": "Expires in 300s (2026-12-19T12:52:03.795Z)."
+    },
+    {
+      "id": "mpp.intent",
+      "title": "Intent is supported",
+      "status": "pass",
+      "detail": "charge (one-time transfer)."
+    },
+    {
+      "id": "mpp.schema",
+      "title": "Request has the required fields",
+      "status": "pass",
+      "detail": "request matches the @stellar/mpp charge schema."
+    },
+    {
+      "id": "network.id",
+      "title": "Network id is valid",
+      "status": "pass",
+      "detail": "stellar:testnet."
+    },
+    {
+      "id": "asset.strkey",
+      "title": "Asset is a contract address",
+      "status": "pass",
+      "detail": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC is a valid contract strkey."
+    },
+    {
+      "id": "asset.usdc",
+      "title": "Asset is the network's USDC",
+      "status": "warn",
+      "detail": "Not USDC (CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA). Allowed — any SEP-41 token works — but agents default to USDC and may refuse other tokens.",
+      "evidence": {
+        "expectedUsdc": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+      }
+    },
+    {
+      "id": "asset.sep41",
+      "title": "Asset implements SEP-41",
+      "status": "pass",
+      "detail": "decimals()=7, symbol()=native, name()=native read on-chain."
+    },
+    {
+      "id": "payto.valid",
+      "title": "Recipient address is valid",
+      "status": "pass",
+      "detail": "GCMY6NX34TWNDJJBUMEPAMJ2KVTVKSERKIHYSPYRYC3SETQVUALWPYNZ is a valid account address."
+    },
+    {
+      "id": "payto.trustline",
+      "title": "Recipient can receive the asset",
+      "status": "pass",
+      "detail": "GCMY6NX34TWNDJJBUMEPAMJ2KVTVKSERKIHYSPYRYC3SETQVUALWPYNZ exists and can hold native XLM (no trustline needed)."
+    },
+    {
+      "id": "price.sane",
+      "title": "Price is sane",
+      "status": "pass",
+      "detail": "0.01 native per request (100000 atomic)."
+    },
+    {
+      "id": "mpp.fee-payer",
+      "title": "Fee sponsorship is declared",
+      "status": "pass",
+      "detail": "Client pays network fees (no feePayer)."
+    },
+    {
+      "id": "pay.guard",
+      "title": "Payment is within limits",
+      "status": "pass",
+      "detail": "Paying 0.01 native on stellar:testnet (cap 0.05)."
+    },
+    {
+      "id": "pay.sign",
+      "title": "Payment credential signed",
+      "status": "pass",
+      "detail": "@stellar/mpp built and signed the transfer for GDEURLAVLD5X26LF6K66P3AWEHXAVW7HEBGYRUD2WPKMIYLWRHHWNCT3 in 370 ms."
+    },
+    {
+      "id": "paid.status-200",
+      "title": "Paid request succeeds",
+      "status": "pass",
+      "detail": "HTTP 200 after payment (8136 ms incl. on-chain settlement)."
+    },
+    {
+      "id": "mpp.receipt",
+      "title": "Payment-Receipt is present",
+      "status": "pass",
+      "detail": "status=success, reference=a3c017bb1d7f2a03a30cb67cf88ad1b28f1cc3b8bb4b84c3ca8a62e3bd59d5f6.",
+      "evidence": {
+        "receipt": {
+          "method": "stellar",
+          "reference": "a3c017bb1d7f2a03a30cb67cf88ad1b28f1cc3b8bb4b84c3ca8a62e3bd59d5f6",
+          "status": "success",
+          "timestamp": "2026-12-19T12:47:12.743Z"
+        }
+      }
+    },
+    {
+      "id": "onchain.tx-success",
+      "title": "Transaction succeeded on-chain",
+      "status": "pass",
+      "detail": "a3c017bb1d7f2a03a30cb67cf88ad1b28f1cc3b8bb4b84c3ca8a62e3bd59d5f6 SUCCESS in ledger 6332155.",
+      "evidence": {
+        "ledger": 6332155,
+        "closedAt": "2026-12-19T12:47:10.000Z"
+      }
+    },
+    {
+      "id": "onchain.transfer",
+      "title": "Transfer matches the challenge",
+      "status": "pass",
+      "detail": "transfer(GDEURLAVLD5X26LF6K66P3AWEHXAVW7HEBGYRUD2WPKMIYLWRHHWNCT3 → GCMY6NX34TWNDJJBUMEPAMJ2KVTVKSERKIHYSPYRYC3SETQVUALWPYNZ, 100000) on CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC.",
+      "evidence": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "from": "GDEURLAVLD5X26LF6K66P3AWEHXAVW7HEBGYRUD2WPKMIYLWRHHWNCT3",
+        "to": "GCMY6NX34TWNDJJBUMEPAMJ2KVTVKSERKIHYSPYRYC3SETQVUALWPYNZ",
+        "amount": "100000",
+        "submitter": "GDEURLAVLD5X26LF6K66P3AWEHXAVW7HEBGYRUD2WPKMIYLWRHHWNCT3"
+      }
+    },
+    {
+      "id": "onchain.fee",
+      "title": "Inclusion fee is above the minimum",
+      "status": "warn",
+      "detail": "Inclusion fee bid is 100 stroops, the 100-stroop minimum. Under surge pricing such transactions wait or time out (a known cause of mainnet settlement timeouts). Current Soroban inclusion fee p50=100, p90=100. The network is quiet right now (typical on testnet), so this passes today; size the bid from getFeeStats before mainnet.",
+      "evidence": {
+        "feeBid": "11817",
+        "resourceFee": "11717",
+        "inclusionFeePerOp": "100",
+        "feeBump": false,
+        "sorobanInclusionFee": {
+          "min": 100,
+          "p50": 100,
+          "p90": 100,
+          "max": 200,
+          "latestLedger": 6332155
+        }
+      }
+    },
+    {
+      "id": "replay.rejected",
+      "title": "Replayed payment is rejected",
+      "status": "pass",
+      "detail": "Resending the same payment got HTTP 402."
+    },
+    {
+      "id": "expiry.rejected",
+      "title": "Expired payment is rejected",
+      "status": "pass",
+      "detail": "A payment signed against a challenge that expires at 2026-12-19T12:52:13.104Z, sent 306s later got HTTP 402."
+    }
+  ],
+  "timings": {
+    "challengeMs": 20,
+    "totalMs": 315758,
+    "settleMs": 8136
+  },
+  "score": 96,
+  "txHash": "a3c017bb1d7f2a03a30cb67cf88ad1b28f1cc3b8bb4b84c3ca8a62e3bd59d5f6"
+}

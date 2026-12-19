@@ -1,0 +1,127 @@
+{
+  "url": "https://mpp-server.stellar.buzz/chat",
+  "protocol": "mpp-session",
+  "network": "stellar:testnet",
+  "checkedAt": "2026-12-19T12:38:34.180Z",
+  "checks": [
+    {
+      "id": "http.reachable",
+      "title": "Endpoint is reachable",
+      "status": "pass",
+      "detail": "POST https://mpp-server.stellar.buzz/chat answered HTTP 402 in 372 ms."
+    },
+    {
+      "id": "challenge.status-402",
+      "title": "Unpaid request returns 402",
+      "status": "pass",
+      "detail": "HTTP 402 Payment Required."
+    },
+    {
+      "id": "protocol.detected",
+      "title": "Payment protocol detected",
+      "status": "pass",
+      "detail": "MPP (WWW-Authenticate: Payment)."
+    },
+    {
+      "id": "mpp.header.parse",
+      "title": "WWW-Authenticate: Payment parses",
+      "status": "pass",
+      "detail": "1 challenge(s) parsed (mppx)."
+    },
+    {
+      "id": "mpp.method",
+      "title": "A challenge uses the stellar method",
+      "status": "pass",
+      "detail": "method=\"stellar\", intent=\"channel\", realm=\"mpp-channel-demo\"."
+    },
+    {
+      "id": "mpp.expires",
+      "title": "Challenge has a sane expiry",
+      "status": "pass",
+      "detail": "Expires in 300s (2026-12-19T12:43:34.529Z)."
+    },
+    {
+      "id": "mpp.intent",
+      "title": "Intent is supported",
+      "status": "pass",
+      "detail": "channel (session over a one-way payment channel)."
+    },
+    {
+      "id": "mpp.schema",
+      "title": "Request has the required fields",
+      "status": "warn",
+      "detail": "Factory-based channel request (channelFactory, deposit, token, recipient, refundWaitingPeriod): the client opens its own channel. This shape is not defined by @stellar/mpp 0.7.1 (latest on npm) or the SDK's main branch, so it is checked field by field below and cannot be paid by tollbooth yet.",
+      "evidence": {
+        "request": {
+          "channelFactory": "CDT3EF73C25AIENBQMIH2PCMQWEXT4YE73ED5SJIARWF4QROL7N6NJ44",
+          "deposit": "10000000",
+          "recipient": "GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4",
+          "refundWaitingPeriod": 24,
+          "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+        }
+      }
+    },
+    {
+      "id": "network.id",
+      "title": "Network id is valid",
+      "status": "warn",
+      "detail": "methodDetails.network is missing; clients have to guess the network (the @stellar/mpp server default is stellar:testnet, assumed for the on-chain checks below)."
+    },
+    {
+      "id": "mpp.channel",
+      "title": "Channel factory is a contract address",
+      "status": "pass",
+      "detail": "CDT3EF73C25AIENBQMIH2PCMQWEXT4YE73ED5SJIARWF4QROL7N6NJ44"
+    },
+    {
+      "id": "mpp.channel.state",
+      "title": "Channel contract answers",
+      "status": "skip",
+      "detail": "Skipped: the client opens the channel through the factory; there is no channel yet."
+    },
+    {
+      "id": "asset.strkey",
+      "title": "Asset is a contract address",
+      "status": "pass",
+      "detail": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC is a valid contract strkey."
+    },
+    {
+      "id": "asset.usdc",
+      "title": "Asset is the network's USDC",
+      "status": "warn",
+      "detail": "Not USDC (CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA). Allowed — any SEP-41 token works — but agents default to USDC and may refuse other tokens.",
+      "evidence": {
+        "expectedUsdc": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+      }
+    },
+    {
+      "id": "asset.sep41",
+      "title": "Asset implements SEP-41",
+      "status": "pass",
+      "detail": "decimals()=7, symbol()=native, name()=native read on-chain."
+    },
+    {
+      "id": "payto.valid",
+      "title": "Recipient address is valid",
+      "status": "pass",
+      "detail": "GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4 is a valid account address."
+    },
+    {
+      "id": "payto.trustline",
+      "title": "Recipient can receive the asset",
+      "status": "pass",
+      "detail": "GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4 holds a native trustline (balance() answered)."
+    },
+    {
+      "id": "price.sane",
+      "title": "Price is sane",
+      "status": "skip",
+      "detail": "Per-request price is not in the challenge; the required channel deposit is 1 native (refundWaitingPeriod 24)."
+    }
+  ],
+  "timings": {
+    "challengeMs": 372,
+    "totalMs": 777
+  },
+  "score": 90
+}
