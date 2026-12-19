@@ -8,7 +8,7 @@ import {
   rpc,
   scValToNative,
   xdr,
-} from "@stellar/stellar-sdk";
+} from "stellar-sdk-17";
 
 /**
  * Everything the tester reads from the chain goes through this interface, so tests can

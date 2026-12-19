@@ -7,8 +7,8 @@ import {
   SorobanDataBuilder,
   TransactionBuilder,
   nativeToScVal,
-  type xdr,
 } from "@stellar/stellar-sdk";
+import { Address as Address17, type xdr } from "stellar-sdk-17";
 import { ContractCallError, type ChainReader, type ChainTx, type SorobanFeeStats } from "../../src/stellar/chain.js";
 import { NETWORKS } from "../../src/stellar/networks.js";
 
@@ -48,7 +48,7 @@ export class FakeChain implements ChainReader {
   async readContract(contractId: string, fn: string, args: xdr.ScVal[] = []): Promise<unknown> {
     const c = this.contracts.get(contractId);
     if (c && fn === "balance" && args[0]) {
-      const who = Address.fromScVal(args[0]).toString();
+      const who = Address17.fromScVal(args[0]).toString();
       if (who.startsWith("G") && !this.trustlines.has(who))
         throw new ContractCallError(`simulate balance() on ${contractId} failed: HostError: Error(Contract, #13)`);
       return 0n;

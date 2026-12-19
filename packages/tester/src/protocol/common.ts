@@ -1,5 +1,5 @@
 import type { Network } from "@tollbooth/shared";
-import { Address } from "@stellar/stellar-sdk";
+import { Address } from "stellar-sdk-17";
 import { ContractCallError, type ChainReader } from "../stellar/chain.js";
 import { NETWORKS, fromAtomic, isAccount, isContract, isMuxed } from "../stellar/networks.js";
 import { Checks, errMsg } from "../checks.js";
