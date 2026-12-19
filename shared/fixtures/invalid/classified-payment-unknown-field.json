@@ -1,0 +1,15 @@
+{
+  "txHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "ledger": 1,
+  "closedAt": "2026-12-19T09:59:58Z",
+  "network": "stellar:pubnet",
+  "kind": "x402",
+  "confidence": "high",
+  "payer": "GAIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCF6M",
+  "payee": "GARCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCFRVX",
+  "submitter": "GAZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTHCM6",
+  "asset": "native",
+  "amount": "1",
+  "reasons": ["x"],
+  "fee": "100"
+}

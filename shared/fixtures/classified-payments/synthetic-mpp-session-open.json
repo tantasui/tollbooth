@@ -1,0 +1,14 @@
+{
+  "txHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "ledger": 55000010,
+  "closedAt": "2026-12-19T10:00:50Z",
+  "network": "stellar:pubnet",
+  "kind": "mpp-session-open",
+  "confidence": "low",
+  "payer": "GAIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCF6M",
+  "payee": "GARCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCFRVX",
+  "submitter": "GAIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCF6M",
+  "asset": "USDC:GBCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIZCA",
+  "amount": "50000000",
+  "reasons": ["Heuristic only: deposit into an account that later receives many small payments from the same payer"]
+}

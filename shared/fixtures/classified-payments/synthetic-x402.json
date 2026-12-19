@@ -1,0 +1,17 @@
+{
+  "txHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "ledger": 55000000,
+  "closedAt": "2026-12-19T09:59:58Z",
+  "network": "stellar:pubnet",
+  "kind": "x402",
+  "confidence": "medium",
+  "payer": "GAIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCF6M",
+  "payee": "GARCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCEIRCFRVX",
+  "submitter": "GAZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTGMZTHCM6",
+  "asset": "CBKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVKVLO6Q",
+  "amount": "1000000",
+  "reasons": [
+    "Soroban token transfer authorized by the payer but submitted by a different account",
+    "Submitter is not in shared/facilitators.json, so confidence is capped at medium"
+  ]
+}

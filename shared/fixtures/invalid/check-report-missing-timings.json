@@ -1,0 +1,8 @@
+{
+  "url": "https://api.example.com/x",
+  "protocol": "x402",
+  "network": "stellar:testnet",
+  "checkedAt": "2026-12-19T10:00:00Z",
+  "checks": [],
+  "score": 0
+}

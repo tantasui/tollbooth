@@ -1,0 +1,13 @@
+{
+  "url": "https://api.example.com/paid/search",
+  "protocol": "mpp-charge",
+  "network": "stellar:pubnet",
+  "checkedAt": "2026-12-19T10:05:00Z",
+  "checks": [
+    { "id": "challenge.status-402", "title": "Unpaid request returns 402", "status": "pass", "detail": "GET returned HTTP 402." },
+    { "id": "challenge.parse", "title": "Challenge parses", "status": "fail", "detail": "Challenge does not name a Stellar payment method." },
+    { "id": "verify.facilitator", "title": "Facilitator verifies payload", "status": "skip", "detail": "Skipped: challenge did not parse." }
+  ],
+  "timings": { "challengeMs": 95, "totalMs": 101 },
+  "score": 49
+}

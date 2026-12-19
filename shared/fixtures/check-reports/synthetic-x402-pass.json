@@ -1,0 +1,16 @@
+{
+  "url": "https://api.example.com/paid/weather",
+  "protocol": "x402",
+  "network": "stellar:testnet",
+  "checkedAt": "2026-12-19T10:00:00Z",
+  "checks": [
+    { "id": "challenge.status-402", "title": "Unpaid request returns 402", "status": "pass", "detail": "GET returned HTTP 402 with a payment challenge.", "evidence": { "status": 402 } },
+    { "id": "challenge.parse", "title": "Challenge parses", "status": "pass", "detail": "Payment requirements decoded and list a Stellar network." },
+    { "id": "verify.facilitator", "title": "Facilitator verifies payload", "status": "pass", "detail": "Facilitator /verify accepted the signed payload." },
+    { "id": "settle.onchain", "title": "Settlement visible on chain", "status": "pass", "detail": "Transaction found on the network and amount matches the challenge." },
+    { "id": "response.receipt", "title": "Paid response carries a receipt", "status": "warn", "detail": "Response body returned, but no settlement receipt header." }
+  ],
+  "timings": { "challengeMs": 120, "verifyMs": 340, "settleMs": 5100, "totalMs": 5800 },
+  "txHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "score": 90
+}
