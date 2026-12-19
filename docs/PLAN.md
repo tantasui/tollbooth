@@ -25,12 +25,16 @@ Done: `check`, `pay` (x402, MPP charge), `pay --session`, `keygen --fund`, termi
 Markdown / `--ci` output, `action.yml`, web `/check` with testnet pay and share links,
 misbehaving mock servers and a fake chain for offline tests. Check ids: `docs/checks.md`.
 
+Verified live on testnet (2026-12-19): `check` on both demos, `keygen --fund`, a full MPP
+charge `pay` from the CLI and from the web page. See README and `docs/demo-targets.md`.
+
 Left:
 
-1. Live run against the demos in `docs/demo-targets.md` (needs network to Stellar testnet).
-2. One real testnet payment per protocol; record the exchange and RPC responses into
-   `shared/fixtures/` with `*.source.md`, and add replay tests on the recordings.
-3. Confirm `stellar tollbooth …` works as a Stellar CLI plugin.
+1. A live x402 payment (needs test USDC from Circle's faucet, captcha) and a live MPP session
+   (needs a deployed one-way-channel contract and a server configured with it).
+2. Support factory-based MPP sessions once a package defines them (Stellar's demo uses them).
+3. Record raw HTTP/RPC exchanges into `shared/fixtures/` and replay them in tests.
+4. Confirm `stellar tollbooth …` works as a Stellar CLI plugin.
 
 ### 2. Explorer lite (`crates/classifier`, `apps/web/app/explorer`)
 

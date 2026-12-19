@@ -21,7 +21,7 @@ export function PayForm({ url, enabled, cap }: { url: string; enabled: boolean; 
       <Submit disabled={!enabled || !url} />
       <span className="meta">
         {enabled
-          ? `Pays once from this site's testnet key (max ${cap} USDC), then verifies on-chain and tests replay. Expiry test: CLI only.`
+          ? `Pays once from this site's testnet key (max ${cap} per payment, in the endpoint's token), then verifies on-chain and tests replay. Expiry test: CLI only.`
           : "Paying is disabled on this deployment."}
       </span>
       {state.error && <p className="error">{state.error}</p>}

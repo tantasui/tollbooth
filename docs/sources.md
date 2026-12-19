@@ -3,10 +3,12 @@
 What the tester is built on, where each fact comes from, and how it was read. Read on
 2026-12-19 unless noted.
 
-**Access note.** The cloud build environment could not reach `developers.stellar.org` or
-`skills.stellar.org` (host not allowed). The Stellar docs pages were therefore read from
-their source files in the `stellar/stellar-docs` GitHub repo (`main` branch), which is what
-developers.stellar.org is built from. The skill file was **not** read (see the last section).
+**Access note.** At first the cloud build environment could not reach `developers.stellar.org`
+or `skills.stellar.org`, so the Stellar docs pages were read from their source files in the
+`stellar/stellar-docs` GitHub repo (`main` branch), which is what developers.stellar.org is
+built from. Once network access was granted (same day), the rendered x402 and MPP pages were
+fetched and spot-checked (demo links, testnet USDC contract): they match. The skill was then
+read too (next section).
 
 ## Stellar documentation (via github.com/stellar/stellar-docs)
 
@@ -67,9 +69,40 @@ Facts read from published code, not READMEs:
 | https://github.com/stellar/x402-stellar | the code behind stellar.org/x402-demo (paywall at `/x402-demo`, API at `/x402-demo/api` → `/protected/<network>`) |
 | https://github.com/stellar/stellar-cli (`FULL_HELP_DOCS.md`) | `stellar plugin ls` / `stellar plugin search` exist. The rule that `stellar <name>` runs a `stellar-<name>` binary on PATH was **not** confirmed from these files. |
 
+## Stellar agentic-payments skill
+
+Read 2026-12-19, after network access was granted: https://skills.stellar.org/skills/agentic-payments/SKILL.md
+and its playbooks `x402.md` and `mpp.md` in the same folder.
+
+| Fact | Where | Used for |
+|---|---|---|
+| `payTo` / `recipient` are classic `G...` accounts and need a USDC trustline; without one the SAC `transfer` fails with `op_no_trust` | SKILL.md "Testnet setup", x402.md "Trustline missing on the recipient" | new `payto.trustline` check |
+| A self-hosted `ExactStellarScheme` bids `BASE_FEE` (100 stroops) unless `inclusionFeeStroops` is set (2.27.0+); mainnet settlement then times out after verify passes; size it from `getFeeStats` | x402.md troubleshooting | confirms `onchain.fee` (WARN at 100) |
+| Auth entries: `latestLedger + 12` is the suggested minimum; expired entries fail at settlement | x402.md | consistent with `timeout.sane` / expiry test |
+| x402.org facilitator: testnet only, no API key; OZ Channels needs an API key on both networks | x402.md "Facilitator options" | `--facilitator` help text, demo-targets.md |
+| Session (channel) contract is deployed out of band; the server is configured with the channel and a 64-hex commitment key | mpp.md "Session" | confirms `pay --session` design |
+| Circle's testnet USDC faucet is web-only (captcha), no API | SKILL.md step 4 | `keygen --fund` prints the link only |
+
+## Found live (2026-12-19, testnet)
+
+- `@stellar/stellar-sdk` 15.1.0 can't parse the current testnet ledger header
+  (`XDR Read Error: unknown StellarValueType member for value 3`). `getLatestLedger` fails,
+  while `getAccount` and simulation still work. The tester's RPC reader uses SDK 17.5.0.
+- `@stellar/mpp` 0.7.1 (latest on npm) works on its peer SDK 15 for a pull-mode charge
+  payment today, but not on SDK 17 (it calls `toEnvelope().v1()`), so it stays on 15.
+- `@stellar/mpp` clients bound the transaction by the challenge's `expires` when present, not
+  by the `timeout` option (`dist/charge/client/Charge.js`: `setTimebounds(0, expiresTimestamp)`).
+- Stellar's hosted MPP demo (`mpp-server.stellar.buzz/chat`, found in the mpp.stellar.buzz
+  page's JS) sends a channel challenge with `channelFactory`, `deposit`, `token`, `recipient`,
+  `refundWaitingPeriod`, no `methodDetails.network`, and the XLM asset contract as token.
+  That request shape is in neither @stellar/mpp 0.7.1 nor the `main` branch of
+  stellar/stellar-mpp-sdk (`sdk/src/channel/Methods.ts`).
+- `balance(G...)` on the USDC asset contract fails with `Error(Contract, #13)` for an account
+  without a trustline (and for a missing account); it returns the balance otherwise.
+- Node's built-in `fetch` (used by SDK 17 and the x402 packages) ignores `HTTPS_PROXY`
+  unless `NODE_USE_ENV_PROXY=1` is set; axios before 1.16.1 fails behind HTTPS proxies.
+
 ## Not read
 
-- **https://skills.stellar.org/skills/agentic-payments/SKILL.md**: host blocked in the cloud
-  build environment. Nothing in the tester is based on it. Read it when network access allows,
-  and record any differences here.
-- developers.stellar.org rendered pages: read from source instead (above).
+- https://mpp.dev and https://paymentauth.org/draft-stellar-charge-00: the MPP wire format is
+  taken from `mppx` and the `@stellar/mpp` schemas instead.

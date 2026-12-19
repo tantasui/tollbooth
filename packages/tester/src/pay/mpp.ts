@@ -119,7 +119,7 @@ export async function payMppCharge(url: string, payer: MppPayer, o: RunOptions &
     } catch (e) {
       c.warn(id, title, `Could not run the expiry test: ${errMsg(e)}`);
     }
-  } else c.skip("expiry.rejected", "Expired payment is rejected", "Skipped (--no-expiry).");
+  } else c.skip("expiry.rejected", "Expired payment is rejected", "Skipped: expiry test off (--no-expiry; the web tester never runs it).");
 
   return finish({ settleMs }, txHash);
 }

@@ -9,10 +9,12 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 - **Explorer**: finds x402 and MPP payments on Stellar mainnet and classifies them, with the
   reasons and a confidence level for each.
 
-> **Status:** the tester (`check`, `pay`, sessions, CI action, web `/check`) is built and
-> tested **against local mock servers only**. It has **not yet run against a live Stellar
-> endpoint or paid on testnet**: the build environment's network blocks the Stellar hosts.
-> The explorer is still a shell. See [What's done / mocked](#whats-done--mocked).
+> **Status:** the tester is built and verified live on Stellar testnet. `check` scores
+> Stellar's x402 demo 100/100 and its MPP demo 90/100. A real MPP charge payment was made,
+> verified on-chain, and replay- and expiry-tested, both from the CLI and from the web page.
+> Not yet verified live: a real **x402 payment** (needs test USDC from a captcha faucet) and
+> **MPP sessions** (mock-tested only). The explorer is still a shell. Details in
+> [What's done / mocked](#whats-done--mocked).
 
 ## Who it's for
 
@@ -45,6 +47,10 @@ Other faults: `bad-header`, `missing-fields`, `classic-asset`, `bad-payto`, `zer
 `packages/tester/test/fixtures/mock-*-server.ts`.
 
 ### Tester, live (needs network to Stellar testnet)
+
+Behind an HTTPS proxy (corporate network, some CI), set `NODE_USE_ENV_PROXY=1`: Node's
+built-in `fetch`, used by the Stellar SDK and the x402 packages, ignores `HTTPS_PROXY`
+without it.
 
 ```sh
 pnpm tester check <url> [--facilitator https://www.x402.org/facilitator]   # never pays
@@ -124,15 +130,16 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Generated TS types | ✅ Done | `pnpm gen:types`; CI fails if stale. |
 | Rust serde structs | ✅ Done | Hand-written; tests check them against fixtures and schema enums. |
 | `shared/facilitators.json` | ⬜ Empty | Format documented in `shared/README.md`. Entries only from public, citable sources. |
-| Fixtures | 🟡 Synthetic only | No recorded HTTP or RPC data yet. |
-| Tester: `check` (x402 + MPP) | 🟡 Built, mock-tested | 402 status, header decode (official decoders), schema, scheme/intent, network, USDC contract per network, SEP-41 probe via RPC, payTo, price, timeout, fee sponsorship, facilitator `/supported`. Never run against a live endpoint yet. |
-| Tester: `pay` (x402, MPP charge) | 🟡 Built, mock-tested | Pays with the official clients; on-chain verify (tx success, transfer amount/recipient/asset, PAYMENT-RESPONSE match), fee check against fee stats (WARN at 100 stroops), replay and expiry tests, timings. Tests use fake payers and a fake chain; no real testnet payment made yet. |
-| Tester: `pay --session` (MPP channel) | 🟡 Built, mock-tested | N vouchers, replay, close, close amount verified on-chain. Opening a channel is out of band: the channel must already be deployed and known to the server (see below). |
-| Tester: `keygen --fund` | 🟡 Built, not run | Friendbot + USDC trustline via Horizon testnet. Test USDC comes from Circle's faucet (manual). |
+| Fixtures | 🟡 Mostly synthetic | Three recorded live tester reports in `shared/fixtures/check-reports/recorded-*` (with `*.source.md`). No recorded raw HTTP/RPC exchanges yet. |
+| Tester: `check` (x402 + MPP) | ✅ Verified live | 402 status, header decode (official decoders), schema, scheme/intent, network, USDC contract per network, SEP-41 probe via RPC, payTo, recipient trustline, price, timeout, fee sponsorship, facilitator `/supported`. Live: x402 demo 100/100 (x402.org `/supported` included), MPP demo 90/100. |
+| Tester: `pay`, MPP charge | ✅ Verified live | Real payment against the `@stellar/mpp` README charge server on testnet: official signing, settlement, on-chain transfer verified, fee WARN at 100 stroops, replay and expiry rejected. Tx `a3c017bb…d5f6`. |
+| Tester: `pay`, x402 | 🟡 Mock-tested; live up to signing | Live against Stellar's x402 demo: guard and the official signer ran, and `@x402/stellar` refused for lack of test USDC (reported as `pay.sign` fail). Settlement, PAYMENT-RESPONSE and on-chain checks for x402 are only tested against mocks. |
+| Tester: `pay --session` (MPP channel) | 🟡 Mock-tested only | N vouchers, replay, close, close amount verified on-chain. Opening a channel is out of band: the channel must already be deployed and known to the server (see below). Stellar's MPP demo uses factory channels, which `pay --session` refuses unsigned. |
+| Tester: `keygen --fund` | ✅ Verified live | Friendbot + USDC trustline via Horizon testnet. Test USDC comes from Circle's faucet (captcha, manual). |
 | Tester: output, `--ci`, `validate` | ✅ Done | Terminal, JSON, Markdown, exit codes. |
 | Tester: scoring | ✅ Done | pass 1, warn 0.5, fail 0, skip not counted; any fail caps at 49. |
-| GitHub Action (`action.yml`) | ✅ Done | Self-test workflow runs it against the mock server. |
-| Web `/check` | 🟡 Built, mock-tested | Real server-side check, testnet pay action, share links. Pay path not run live. |
+| GitHub Action (`action.yml`) | 🟡 Mock-tested | Self-test workflow runs it against the mock server; not yet run in GitHub Actions against a live endpoint. |
+| Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100); share links; SSRF guard refuses private/metadata hosts. |
 | Web `/explorer` | 🟡 Mocked | Synthetic data from `shared/fixtures/`. |
 | Classifier: rules, `scan` mainnet | ❌ Not implemented | |
 | CI | ✅ Done | pnpm build/typecheck/test, cargo fmt/clippy/test. |
@@ -148,6 +155,12 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 - **`@stellar/mpp` 0.7.1 mainnet constants are malformed**: `USDC_SAC_MAINNET` (54 chars) and
   `XLM_SAC_MAINNET` (55 chars) fail StrKey validation. Tollbooth uses the USDC contract ids
   from `@x402/stellar` instead. Details in [docs/sources.md](docs/sources.md).
+- **SDK versions.** `@stellar/stellar-sdk` 15 can't parse current testnet ledger headers, so
+  the tester reads the chain with SDK 17. `@stellar/mpp` 0.7.1 only builds payments on SDK 15,
+  so it keeps that. Both are installed.
+- **Stellar's MPP demo** uses a factory-based session request that no published package
+  defines; `check` warns and checks its fields, and `pay` doesn't support it.
+- The web tester doesn't call a facilitator's `/supported` (the CLI does with `--facilitator`).
 - The web SSRF guard checks DNS once before fetching; it doesn't pin the resolved IP.
 
 ## Repository layout

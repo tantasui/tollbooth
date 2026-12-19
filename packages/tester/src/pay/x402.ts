@@ -106,7 +106,7 @@ export async function payX402(url: string, payer: X402Payer, o: RunOptions & Pay
   else c.skip("replay.rejected", "Replayed payment is rejected", "Skipped (--no-replay).");
 
   if (o.expiryTest !== false) await expiryTestX402(c, url, payer, a.paymentRequired, req, o);
-  else c.skip("expiry.rejected", "Expired payment is rejected", "Skipped (--no-expiry).");
+  else c.skip("expiry.rejected", "Expired payment is rejected", "Skipped: expiry test off (--no-expiry; the web tester never runs it).");
 
   return finish(timings, txHash);
 }
