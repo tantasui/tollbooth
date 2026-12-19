@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tollbooth.dev/schemas/common.schema.json",
+  "title": "Common",
+  "description": "Definitions shared by the Tollbooth contract schemas.",
+  "definitions": {
+    "Network": {
+      "title": "Network",
+      "description": "Stellar network as a CAIP-2 identifier.",
+      "type": "string",
+      "enum": ["stellar:pubnet", "stellar:testnet"]
+    },
+    "TxHash": {
+      "title": "TxHash",
+      "description": "Stellar transaction hash: 64 lowercase hex characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "StellarAddress": {
+      "title": "StellarAddress",
+      "description": "StrKey address: account (G...), contract (C...) or muxed account (M...). The pattern checks shape only, not the checksum.",
+      "type": "string",
+      "pattern": "^(G[A-Z2-7]{55}|C[A-Z2-7]{55}|M[A-Z2-7]{68})$"
+    }
+  }
+}

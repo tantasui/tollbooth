@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tollbooth.dev/schemas/check-report.schema.json",
+  "title": "CheckReport",
+  "description": "Result of testing one paid endpoint (x402 or MPP) end to end. Produced by packages/tester, rendered by apps/web/app/check. txHash is the settlement transaction, present only if the test paid and settled.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "url",
+    "protocol",
+    "network",
+    "checkedAt",
+    "checks",
+    "timings",
+    "score"
+  ],
+  "properties": {
+    "url": {
+      "description": "The endpoint that was tested.",
+      "type": "string",
+      "format": "uri"
+    },
+    "protocol": {
+      "title": "Protocol",
+      "description": "Payment protocol the endpoint speaks.",
+      "type": "string",
+      "enum": [
+        "x402",
+        "mpp-charge",
+        "mpp-session"
+      ]
+    },
+    "network": {
+      "$ref": "common.schema.json#/definitions/Network"
+    },
+    "checkedAt": {
+      "description": "When the check started (RFC 3339, UTC).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Check"
+      }
+    },
+    "timings": {
+      "$ref": "#/definitions/Timings"
+    },
+    "txHash": {
+      "$ref": "common.schema.json#/definitions/TxHash"
+    },
+    "score": {
+      "description": "Overall score, 0 (broken) to 100 (every check passed).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "definitions": {
+    "CheckStatus": {
+      "title": "CheckStatus",
+      "type": "string",
+      "enum": [
+        "pass",
+        "warn",
+        "fail",
+        "skip"
+      ]
+    },
+    "Check": {
+      "title": "Check",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "status",
+        "detail"
+      ],
+      "properties": {
+        "id": {
+          "description": "Stable identifier, dot-separated lowercase, e.g. \"challenge.status-402\".",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "$ref": "#/definitions/CheckStatus"
+        },
+        "detail": {
+          "description": "Human-readable explanation of the result.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Raw material backing the result (headers, decoded payloads, Horizon/RPC responses). Free-form.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "Timings": {
+      "title": "Timings",
+      "description": "Wall-clock durations in milliseconds.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "challengeMs",
+        "totalMs"
+      ],
+      "properties": {
+        "challengeMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "verifyMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "settleMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "totalMs": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "./schemas/facilitators.schema.json",
+  "version": 1,
+  "networks": {
+    "stellar:pubnet": [],
+    "stellar:testnet": []
+  }
+}

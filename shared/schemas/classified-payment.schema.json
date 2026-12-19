@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tollbooth.dev/schemas/classified-payment.schema.json",
+  "title": "ClassifiedPayment",
+  "description": "One on-chain Stellar transaction classified as an x402 or MPP payment. Produced by crates/classifier, rendered by apps/web/app/explorer. payer: account or contract the funds came from. payee: account or contract the funds went to. submitter: source account of the transaction envelope (the fee payer; often a facilitator or relayer).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "txHash",
+    "ledger",
+    "closedAt",
+    "network",
+    "kind",
+    "confidence",
+    "payer",
+    "payee",
+    "submitter",
+    "asset",
+    "amount",
+    "reasons"
+  ],
+  "properties": {
+    "txHash": {
+      "$ref": "common.schema.json#/definitions/TxHash"
+    },
+    "ledger": {
+      "description": "Ledger sequence the transaction closed in.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "closedAt": {
+      "description": "Ledger close time (RFC 3339, UTC).",
+      "type": "string",
+      "format": "date-time"
+    },
+    "network": {
+      "$ref": "common.schema.json#/definitions/Network"
+    },
+    "kind": {
+      "title": "PaymentKind",
+      "type": "string",
+      "enum": [
+        "x402",
+        "mpp-charge",
+        "mpp-session-open",
+        "mpp-session-close"
+      ]
+    },
+    "confidence": {
+      "title": "Confidence",
+      "description": "high: matched a verified facilitator or an unambiguous protocol marker. medium: structural match only. low: heuristic.",
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "payer": {
+      "$ref": "common.schema.json#/definitions/StellarAddress"
+    },
+    "payee": {
+      "$ref": "common.schema.json#/definitions/StellarAddress"
+    },
+    "submitter": {
+      "$ref": "common.schema.json#/definitions/StellarAddress"
+    },
+    "asset": {
+      "description": "\"native\" for XLM, \"CODE:ISSUER\" for a classic asset, or a contract address (C...) for a Soroban token.",
+      "type": "string",
+      "pattern": "^(native|[A-Za-z0-9]{1,12}:G[A-Z2-7]{55}|C[A-Z2-7]{55})$"
+    },
+    "amount": {
+      "description": "Amount in the asset's smallest unit (stroops for 7-decimal assets), as a decimal integer string to avoid float loss.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "facilitator": {
+      "description": "id of the matching entry in shared/facilitators.json, if any.",
+      "type": "string",
+      "minLength": 1
+    },
+    "reasons": {
+      "description": "Why the classifier chose this kind and confidence, one fact per string.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

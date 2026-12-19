@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tollbooth.dev/schemas/facilitators.schema.json",
+  "title": "FacilitatorRegistry",
+  "description": "Known facilitator, relayer and channel-account addresses per network. Every entry must cite a source a reviewer can open.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "networks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "networks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stellar:pubnet", "stellar:testnet"],
+      "properties": {
+        "stellar:pubnet": { "type": "array", "items": { "$ref": "#/definitions/FacilitatorEntry" } },
+        "stellar:testnet": { "type": "array", "items": { "$ref": "#/definitions/FacilitatorEntry" } }
+      }
+    }
+  },
+  "definitions": {
+    "FacilitatorEntry": {
+      "title": "FacilitatorEntry",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "role", "address", "source", "verified", "addedAt"],
+      "properties": {
+        "id": {
+          "description": "Unique, stable slug referenced by ClassifiedPayment.facilitator.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "name": { "description": "Operator or product name.", "type": "string", "minLength": 1 },
+        "role": {
+          "title": "FacilitatorRole",
+          "type": "string",
+          "enum": ["facilitator", "relayer", "channel-account"]
+        },
+        "address": { "$ref": "common.schema.json#/definitions/StellarAddress" },
+        "source": {
+          "description": "Public URL where the address is published (operator docs, repo, announcement).",
+          "type": "string",
+          "format": "uri"
+        },
+        "verified": {
+          "description": "true only if a maintainer confirmed the address at the source URL; false if it is plausible but unconfirmed.",
+          "type": "boolean"
+        },
+        "addedAt": { "description": "Date the entry was added (YYYY-MM-DD).", "type": "string", "format": "date" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}
