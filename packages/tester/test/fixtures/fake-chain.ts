@@ -8,7 +8,7 @@ import {
   TransactionBuilder,
   nativeToScVal,
 } from "@stellar/stellar-sdk";
-import type { ChainReader, ChainTx, SorobanFeeStats } from "../../src/stellar/chain.js";
+import { ContractCallError, type ChainReader, type ChainTx, type SorobanFeeStats } from "../../src/stellar/chain.js";
 import { NETWORKS } from "../../src/stellar/networks.js";
 
 /** Deterministic synthetic accounts for tests. Not real participants. */
@@ -44,7 +44,7 @@ export class FakeChain implements ChainReader {
   }
   async readContract(contractId: string, fn: string): Promise<unknown> {
     const c = this.contracts.get(contractId);
-    if (!c || !(fn in c)) throw new Error(`HostError: contract ${contractId} has no ${fn}`);
+    if (!c || !(fn in c)) throw new ContractCallError(`HostError: contract ${contractId} has no ${fn}`);
     return c[fn];
   }
 

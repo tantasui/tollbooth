@@ -2,7 +2,7 @@ import { Challenge } from "mppx";
 import { charge as chargeMethod } from "@stellar/mpp/charge";
 import { channel as channelMethod } from "@stellar/mpp/channel";
 import type { Network } from "@tollbooth/shared";
-import type { ChainFor } from "../stellar/chain.js";
+import { ContractCallError, type ChainFor } from "../stellar/chain.js";
 import { isContract, parseNetwork } from "../stellar/networks.js";
 import { Checks, errMsg } from "../checks.js";
 import { checkAsset, checkPayTo, checkPrice, type AssetFacts } from "./common.js";
@@ -115,7 +115,9 @@ export async function analyzeMpp(
         out.recipient = String(to);
         c.pass("mpp.channel.state", "Channel contract answers", `token=${String(token)}, to=${String(to)}.`);
       } catch (e) {
-        c.fail("mpp.channel.state", "Channel contract answers", `Could not read token()/to() from the channel: ${errMsg(e)}`);
+        if (e instanceof ContractCallError)
+          c.fail("mpp.channel.state", "Channel contract answers", `Could not read token()/to() from the channel: ${errMsg(e)}`);
+        else c.skip("mpp.channel.state", "Channel contract answers", `Skipped: Stellar RPC unreachable (${errMsg(e)}).`);
       }
     } else c.skip("mpp.channel.state", "Channel contract answers", "Skipped: no Stellar RPC available.");
     out.asset = out.assetId

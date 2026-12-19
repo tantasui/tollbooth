@@ -67,6 +67,19 @@ describe("check: x402", () => {
     expect(status(r, "asset.sep41")).toBe("fail");
   });
 
+  it("skips (does not fail) SEP-41 when the RPC itself is unreachable", async () => {
+    const down = Object.assign(new FakeChain(), {
+      readContract: async () => {
+        throw new TypeError("fetch failed");
+      },
+    });
+    const m = await startMockX402("none", down);
+    closers.push(m.close);
+    const r = await runCheck(m.url, { chain: m.chain });
+    expect(status(r, "asset.sep41")).toBe("skip");
+    expect(r.report.checks.find((c) => c.id === "asset.sep41")?.detail).toMatch(/RPC unreachable/);
+  });
+
   it("reports an unreachable endpoint", async () => {
     const r = await runCheck("http://127.0.0.1:9/nothing", { noRpc: true, timeoutMs: 2000 });
     expect(status(r, "http.reachable")).toBe("fail");

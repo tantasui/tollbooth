@@ -43,6 +43,14 @@ export interface SorobanFeeStats {
   latestLedger: number;
 }
 
+/**
+ * The contract call itself failed (simulation error, missing function, missing contract).
+ * Anything else thrown by readContract is a transport problem: the RPC could not be reached.
+ */
+export class ContractCallError extends Error {
+  override name = "ContractCallError";
+}
+
 // All-zeros account; simulation does not need a real source (same trick as @stellar/mpp).
 const SIM_SOURCE = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
@@ -96,7 +104,7 @@ export class RpcChainReader implements ChainReader {
     const sim = await this.server.simulateTransaction(tx);
     if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) {
       const err = "error" in sim ? String(sim.error) : "no result";
-      throw new Error(`simulate ${fn}() on ${contractId} failed: ${err}`);
+      throw new ContractCallError(`simulate ${fn}() on ${contractId} failed: ${err}`);
     }
     return scValToNative(sim.result.retval);
   }

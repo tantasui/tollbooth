@@ -1,5 +1,5 @@
 import type { Network } from "@tollbooth/shared";
-import type { ChainReader } from "../stellar/chain.js";
+import { ContractCallError, type ChainReader } from "../stellar/chain.js";
 import { NETWORKS, fromAtomic, isAccount, isContract, isMuxed } from "../stellar/networks.js";
 import { Checks, errMsg } from "../checks.js";
 
@@ -58,7 +58,9 @@ export async function checkAsset(
     facts.onChain = true;
     c.pass("asset.sep41", "Asset implements SEP-41", `decimals()=${facts.decimals}, symbol()=${facts.symbol}, name()=${facts.name} read on-chain.`);
   } catch (e) {
-    c.fail("asset.sep41", "Asset implements SEP-41", `Could not read decimals/symbol/name from ${asset}: ${errMsg(e)}`);
+    if (e instanceof ContractCallError)
+      c.fail("asset.sep41", "Asset implements SEP-41", `Could not read decimals/symbol/name from ${asset}: ${errMsg(e)}`);
+    else c.skip("asset.sep41", "Asset implements SEP-41", `Skipped: Stellar RPC unreachable (${errMsg(e)}). Use --rpc-url, or --no-rpc for shape-only checks.`);
   }
   return facts;
 }
