@@ -1,0 +1,87 @@
+name: Tollbooth
+description: Check (and optionally pay) an x402 or MPP endpoint on Stellar, and fail the job if a check fails.
+author: Tollbooth
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  url:
+    description: Paid endpoint to test, e.g. your staging API.
+    required: true
+  mode:
+    description: "`check` (never pays) or `pay` (pays once on testnet and verifies on-chain)."
+    default: check
+  network:
+    description: testnet or pubnet. `pay` is testnet-only unless allow-pubnet is set.
+    default: testnet
+  max:
+    description: "`pay` only: max price per payment in token units, e.g. 0.05."
+    default: "0.05"
+  facilitator:
+    description: x402 facilitator URL for the /supported (and, with pay, /verify) checks.
+    default: ""
+  rpc-url:
+    description: Stellar RPC URL (needed for pubnet on-chain checks).
+    default: ""
+  fail-on-warn:
+    description: Also fail the job on warnings.
+    default: "false"
+  extra-args:
+    description: "Extra CLI arguments, split on spaces (no shell quoting, nothing is evaluated), e.g. `--no-expiry --header=X-Env:staging`."
+    default: ""
+
+outputs:
+  score:
+    description: Score 0-100.
+    value: ${{ steps.run.outputs.score }}
+  report:
+    description: Path to the JSON CheckReport.
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 10
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Build tollbooth
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        pnpm install --frozen-lockfile --filter @tollbooth/tester...
+        pnpm --filter @tollbooth/tester... build
+    - name: Run tollbooth
+      id: run
+      shell: bash
+      env:
+        # Pass secrets through env from the calling workflow:
+        #   env: { TOLLBOOTH_SECRET: ${{ secrets.TOLLBOOTH_SECRET }} }
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_NETWORK: ${{ inputs.network }}
+        INPUT_MAX: ${{ inputs.max }}
+        INPUT_FACILITATOR: ${{ inputs.facilitator }}
+        INPUT_RPC_URL: ${{ inputs.rpc-url }}
+        INPUT_FAIL_ON_WARN: ${{ inputs.fail-on-warn }}
+        INPUT_EXTRA_ARGS: ${{ inputs.extra-args }}
+        CLI: ${{ github.action_path }}/packages/tester/dist/cli.js
+      run: |
+        set -uo pipefail
+        report="$RUNNER_TEMP/tollbooth-report.json"
+        args=("$INPUT_MODE" "$INPUT_URL" --network "$INPUT_NETWORK" --ci --json-file "$report" --md-file "$GITHUB_STEP_SUMMARY")
+        [ "$INPUT_MODE" = "pay" ] && args+=(--max "$INPUT_MAX")
+        [ -n "$INPUT_FACILITATOR" ] && args+=(--facilitator "$INPUT_FACILITATOR")
+        [ -n "$INPUT_RPC_URL" ] && args+=(--rpc-url "$INPUT_RPC_URL")
+        [ "$INPUT_FAIL_ON_WARN" = "true" ] && args+=(--fail-on-warn)
+        read -r -a extra <<< "$INPUT_EXTRA_ARGS"
+        node "$CLI" "${args[@]}" "${extra[@]}"
+        code=$?
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        if [ -f "$report" ]; then
+          echo "score=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).score)' "$report")" >> "$GITHUB_OUTPUT"
+        fi
+        exit $code

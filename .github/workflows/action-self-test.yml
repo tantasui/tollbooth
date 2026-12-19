@@ -1,0 +1,37 @@
+name: Action self-test
+
+# Runs this repo's GitHub Action (action.yml) against the local mock x402 server.
+# Offline on purpose (--no-rpc): no Stellar network access needed.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start mock x402 server
+        working-directory: packages/tester
+        run: |
+          nohup npx tsx test/fixtures/serve.ts x402 none > "$RUNNER_TEMP/mock-url" 2>&1 &
+          for i in $(seq 1 30); do grep -q '^http' "$RUNNER_TEMP/mock-url" && break; sleep 1; done
+          echo "MOCK_URL=$(head -1 "$RUNNER_TEMP/mock-url")" >> "$GITHUB_ENV"
+      - name: Run the Tollbooth action
+        id: tollbooth
+        uses: ./
+        with:
+          url: ${{ env.MOCK_URL }}
+          mode: check
+          extra-args: --no-rpc
+      - name: Score is reported
+        run: test "${{ steps.tollbooth.outputs.score }}" -ge 90
