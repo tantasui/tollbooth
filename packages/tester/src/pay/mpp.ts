@@ -140,6 +140,10 @@ export async function payMppSession(
     c.fail("session.intent", "Endpoint offers a session (channel)", `Endpoint offers ${a?.intent ?? "no MPP"} intent, not channel.`);
     return finish();
   }
+  if (a.channelFactory) {
+    c.fail("session.intent", "Endpoint offers a session (channel)", `Endpoint asks the client to open a channel through factory ${a.channelFactory}. tollbooth pays sessions on an existing channel only (@stellar/mpp 0.7.1); factory channels are not supported yet.`);
+    return finish();
+  }
   const channel = (a.challenge!.request as { channel: string }).channel;
   if (!guardPayment(c, o, { ...(a.network ? { network: a.network } : {}), ...(a.amount !== undefined ? { amount: a.amount * BigInt(o.vouchers) } : {}), decimals: a.asset?.decimals ?? 7, ...(a.asset?.symbol ? { symbol: a.asset.symbol } : {}) }))
     return finish();

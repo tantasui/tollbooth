@@ -7,6 +7,7 @@ import {
   SorobanDataBuilder,
   TransactionBuilder,
   nativeToScVal,
+  type xdr,
 } from "@stellar/stellar-sdk";
 import { ContractCallError, type ChainReader, type ChainTx, type SorobanFeeStats } from "../../src/stellar/chain.js";
 import { NETWORKS } from "../../src/stellar/networks.js";
@@ -30,6 +31,8 @@ export class FakeChain implements ChainReader {
     [USDC_TESTNET, { decimals: 7, symbol: "USDC", name: "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" }],
     [USDC_PUBNET, { decimals: 7, symbol: "USDC", name: "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN" }],
   ]);
+  /** Accounts that hold a USDC trustline. balance() of anyone else fails like the real SAC (#13). */
+  trustlines = new Set<string>([PAYER.publicKey(), PAYEE.publicKey()]);
   feeStats: SorobanFeeStats = { min: 100, p50: 120, p90: 1000, max: 5000, latestLedger: 1000 };
   ledger = 1000;
 
@@ -42,8 +45,14 @@ export class FakeChain implements ChainReader {
   async getLatestLedger() {
     return { sequence: this.ledger };
   }
-  async readContract(contractId: string, fn: string): Promise<unknown> {
+  async readContract(contractId: string, fn: string, args: xdr.ScVal[] = []): Promise<unknown> {
     const c = this.contracts.get(contractId);
+    if (c && fn === "balance" && args[0]) {
+      const who = Address.fromScVal(args[0]).toString();
+      if (who.startsWith("G") && !this.trustlines.has(who))
+        throw new ContractCallError(`simulate balance() on ${contractId} failed: HostError: Error(Contract, #13)`);
+      return 0n;
+    }
     if (!c || !(fn in c)) throw new ContractCallError(`HostError: contract ${contractId} has no ${fn}`);
     return c[fn];
   }

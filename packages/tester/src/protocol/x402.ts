@@ -6,7 +6,7 @@ import type { Network } from "@tollbooth/shared";
 import type { ChainFor } from "../stellar/chain.js";
 import { parseNetwork } from "../stellar/networks.js";
 import { Checks, errMsg, timed } from "../checks.js";
-import { checkAsset, checkPayTo, checkPrice, type AssetFacts } from "./common.js";
+import { checkAsset, checkPayTo, checkRecipientTrustline, checkPrice, type AssetFacts } from "./common.js";
 
 export interface X402Analysis {
   paymentRequired?: PaymentRequired;
@@ -96,6 +96,7 @@ export async function analyzeX402(
 
   out.asset = await checkAsset(c, req.asset, out.network, ctx.chainFor?.(out.network));
   checkPayTo(c, "payto.valid", req.payTo);
+  await checkRecipientTrustline(c, out.asset, req.asset, req.payTo, ctx.chainFor?.(out.network));
   checkPrice(c, req.amount, out.asset.decimals, out.asset.symbol ?? "USDC");
 
   // timeout.sane — maxTimeoutSeconds drives the auth-entry expiration ledger.

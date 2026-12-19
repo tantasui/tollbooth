@@ -1,4 +1,5 @@
 import type { Network } from "@tollbooth/shared";
+import { Address } from "@stellar/stellar-sdk";
 import { ContractCallError, type ChainReader } from "../stellar/chain.js";
 import { NETWORKS, fromAtomic, isAccount, isContract, isMuxed } from "../stellar/networks.js";
 import { Checks, errMsg } from "../checks.js";
@@ -71,6 +72,36 @@ export function checkPayTo(c: Checks, id: string, payTo: unknown) {
   else if (isContract(payTo)) c.pass(id, "Recipient address is valid", `${payTo} is a contract address (C...).`);
   else if (isMuxed(payTo)) c.warn(id, "Recipient address is valid", `${payTo} is a muxed (M...) address; SEP-41 transfer recipients are G or C addresses, so payers may fail to build the transfer.`);
   else c.fail(id, "Recipient address is valid", `${JSON.stringify(payTo)} is not a valid Stellar address.`);
+}
+
+/** Error code the Stellar Asset Contract returns when an account has no trustline. */
+const SAC_TRUSTLINE_MISSING = /Error\(Contract, #13\)/;
+
+/**
+ * payto.trustline — a G... recipient must hold a trustline for the asset, or the SAC
+ * transfer fails at settlement with op_no_trust (Stellar agentic-payments skill, x402.md
+ * "Trustline missing on the recipient"). Probed by simulating balance(payTo).
+ */
+export async function checkRecipientTrustline(c: Checks, asset: AssetFacts, assetId: unknown, payTo: unknown, chain: ChainReader | undefined) {
+  const id = "payto.trustline";
+  const title = "Recipient can receive the asset";
+  if (!isAccount(payTo) || !isContract(assetId)) {
+    c.skip(id, title, isContract(payTo) ? "Skipped: recipient is a contract; no trustline needed." : "Skipped: recipient or asset is not a valid address.");
+    return;
+  }
+  if (!chain || !asset.onChain) {
+    c.skip(id, title, "Skipped: asset contract was not read on-chain (offline, RPC unreachable or not SEP-41).");
+    return;
+  }
+  try {
+    await chain.readContract(assetId, "balance", [new Address(payTo).toScVal()]);
+    c.pass(id, title, asset.symbol === "native" ? `${payTo} exists and can hold native XLM (no trustline needed).` : `${payTo} holds a ${asset.symbol ?? "token"} trustline (balance() answered).`);
+  } catch (e) {
+    if (e instanceof ContractCallError && SAC_TRUSTLINE_MISSING.test(e.message))
+      c.fail(id, title, `${payTo} has no ${asset.symbol ?? "asset"} trustline (or does not exist). Every payment will fail at settlement with op_no_trust. Add a changeTrust for the asset to the recipient account.`);
+    else if (e instanceof ContractCallError) c.warn(id, title, `balance(${payTo}) failed: ${errMsg(e)}`);
+    else c.skip(id, title, `Skipped: Stellar RPC unreachable (${errMsg(e)}).`);
+  }
 }
 
 /** price.sane — positive integer atomic amount; warns above 1 unit of the token. */

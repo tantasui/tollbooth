@@ -105,6 +105,12 @@ describe("pay: MPP session", () => {
     return r;
   }
 
+  it("refuses, without signing, a factory channel it cannot open", async () => {
+    const r = await session("session-factory");
+    expect(status(r, "session.intent")).toBe("fail");
+    expect(status(r, "session.vouchers")).toBeUndefined();
+  });
+
   it("sends vouchers, closes and verifies the close amount on-chain", async () => {
     const r = await session("session");
     expect(status(r, "session.vouchers")).toBe("pass");

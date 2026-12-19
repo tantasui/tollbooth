@@ -80,6 +80,16 @@ describe("check: x402", () => {
     expect(r.report.checks.find((c) => c.id === "asset.sep41")?.detail).toMatch(/RPC unreachable/);
   });
 
+  it("fails when payTo has no USDC trustline (op_no_trust at settlement)", async () => {
+    const chain = new FakeChain();
+    chain.trustlines.clear();
+    const m = await startMockX402("none", chain);
+    closers.push(m.close);
+    const r = await runCheck(m.url, { chain: m.chain });
+    expect(status(r, "payto.trustline")).toBe("fail");
+    expect(r.report.score).toBeLessThanOrEqual(49);
+  });
+
   it("reports an unreachable endpoint", async () => {
     const r = await runCheck("http://127.0.0.1:9/nothing", { noRpc: true, timeoutMs: 2000 });
     expect(status(r, "http.reachable")).toBe("fail");
@@ -93,6 +103,25 @@ describe("check: MPP", () => {
     expect(r.detected).toBe("mpp");
     expect(r.report.protocol).toBe("mpp-charge");
     expect(r.report.checks.filter((c) => c.status !== "pass")).toEqual([]);
+  });
+
+  it("fails when the charge recipient has no USDC trustline", async () => {
+    const chain = new FakeChain();
+    chain.trustlines.clear();
+    const m = await startMockMpp("none", chain);
+    closers.push(m.close);
+    const r = await runCheck(m.url, { chain: m.chain });
+    expect(status(r, "payto.trustline")).toBe("fail");
+  });
+
+  it("warns (not fails) on a factory-based channel request and still checks its fields", async () => {
+    const r = await mpp("session-factory");
+    expect(r.report.protocol).toBe("mpp-session");
+    expect(status(r, "mpp.schema")).toBe("warn");
+    expect(status(r, "mpp.channel")).toBe("pass");
+    expect(status(r, "asset.usdc")).toBe("pass");
+    expect(status(r, "payto.trustline")).toBe("pass");
+    expect(r.report.checks.filter((c) => c.status === "fail")).toEqual([]);
   });
 
   it("recognises a session (channel) endpoint", async () => {

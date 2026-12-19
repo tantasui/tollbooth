@@ -24,7 +24,8 @@ export type MppFault =
   // session
   | "session"
   | "session-close-short" // closes for less than the cumulative commitment
-  | "session-no-close"; // cannot close (no envelope signer)
+  | "session-no-close" // cannot close (no envelope signer)
+  | "session-factory"; // factory-based channel request (client opens the channel), as seen live on Stellar's MPP demo
 
 export interface MockMpp {
   url: string;
@@ -40,7 +41,9 @@ export async function startMockMpp(fault: MppFault = "none", chain = new FakeCha
   let cumulative = 0n;
 
   const challenge = () => {
-    const request: Record<string, unknown> = session
+    const request: Record<string, unknown> = fault === "session-factory"
+      ? { channelFactory: CHANNEL, deposit: "10000000", recipient: PAYEE.publicKey(), refundWaitingPeriod: 24, token: USDC_TESTNET }
+      : session
       ? { amount, channel: CHANNEL, methodDetails: { network: "stellar:testnet", cumulativeAmount: String(cumulative) } }
       : {
           amount,

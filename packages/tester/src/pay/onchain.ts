@@ -104,7 +104,7 @@ export async function checkInclusionFee(c: Checks, chain: ChainReader, d: Decode
   }
   const title = "Inclusion fee is above the minimum";
   if (bid <= BigInt(MIN_INCLUSION_FEE))
-    c.warn(id, title, `Inclusion fee bid is ${bid} stroops, the ${MIN_INCLUSION_FEE}-stroop minimum. Under surge pricing such transactions wait or time out (a known cause of mainnet settlement timeouts).${stats ? ` Current Soroban inclusion fee p50=${stats.p50}, p90=${stats.p90}.` : ""}`, ev);
+    c.warn(id, title, `Inclusion fee bid is ${bid} stroops, the ${MIN_INCLUSION_FEE}-stroop minimum. Under surge pricing such transactions wait or time out (a known cause of mainnet settlement timeouts).${stats ? ` Current Soroban inclusion fee p50=${stats.p50}, p90=${stats.p90}.` : ""}${stats && stats.p90 <= MIN_INCLUSION_FEE ? " The network is quiet right now (typical on testnet), so this passes today; size the bid from getFeeStats before mainnet." : ""}`, ev);
   else if (stats && bid < BigInt(stats.p50))
     c.warn(id, title, `Inclusion fee bid ${bid} stroops is below the current Soroban p50 (${stats.p50}).`, ev);
   else c.pass(id, title, `Inclusion fee bid ${bid} stroops${stats ? ` (current p50=${stats.p50}, p90=${stats.p90})` : ""}.`, ev);

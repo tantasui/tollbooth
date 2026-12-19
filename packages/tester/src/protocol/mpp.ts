@@ -3,9 +3,9 @@ import { charge as chargeMethod } from "@stellar/mpp/charge";
 import { channel as channelMethod } from "@stellar/mpp/channel";
 import type { Network } from "@tollbooth/shared";
 import { ContractCallError, type ChainFor } from "../stellar/chain.js";
-import { isContract, parseNetwork } from "../stellar/networks.js";
+import { fromAtomic, isContract, parseNetwork } from "../stellar/networks.js";
 import { Checks, errMsg } from "../checks.js";
-import { checkAsset, checkPayTo, checkPrice, type AssetFacts } from "./common.js";
+import { checkAsset, checkPayTo, checkRecipientTrustline, checkPrice, type AssetFacts } from "./common.js";
 
 type AnyChallenge = Challenge.Challenge;
 
@@ -18,6 +18,8 @@ export interface MppAnalysis {
   assetId?: string;
   recipient?: string;
   amount?: bigint;
+  /** Set when the challenge uses the factory-based channel request (client opens the channel). */
+  channelFactory?: string;
 }
 
 type SafeParse = (v: unknown) => { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } };
@@ -76,7 +78,11 @@ export async function analyzeMpp(
 
   const schema = (ch.intent === "charge" ? chargeMethod : channelMethod).schema.request as unknown as { safeParse: SafeParse };
   const parsed = schema.safeParse(ch.request);
-  if (parsed.success) c.pass("mpp.schema", "Request has the required fields", `request matches the @stellar/mpp ${ch.intent} schema.`);
+  const rawReq = ch.request as Record<string, unknown>;
+  const factory = ch.intent === "channel" && rawReq.channel === undefined && typeof rawReq.channelFactory === "string";
+  if (factory)
+    c.warn("mpp.schema", "Request has the required fields", "Factory-based channel request (channelFactory, deposit, token, recipient, refundWaitingPeriod): the client opens its own channel. This shape is not defined by @stellar/mpp 0.7.1 (latest on npm) or the SDK's main branch, so it is checked field by field below and cannot be paid by tollbooth yet.", { request: ch.request });
+  else if (parsed.success) c.pass("mpp.schema", "Request has the required fields", `request matches the @stellar/mpp ${ch.intent} schema.`);
   else
     c.fail("mpp.schema", "Request has the required fields", (parsed.error?.issues ?? []).map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; "), { request: ch.request });
 
@@ -90,8 +96,8 @@ export async function analyzeMpp(
     out.network = network;
     c.warn("network.id", "Network id is valid", `methodDetails.network is "${String(netRaw)}"; the spec form is "${network}".`);
   } else if (netRaw === undefined) {
-    c.warn("network.id", "Network id is valid", "methodDetails.network is missing; clients have to guess the network (the @stellar/mpp server default is stellar:testnet).");
-    out.network = ctx.preferNetwork;
+    c.warn("network.id", "Network id is valid", "methodDetails.network is missing; clients have to guess the network (the @stellar/mpp server default is stellar:testnet, assumed for the on-chain checks below).");
+    out.network = ctx.preferNetwork ?? "stellar:testnet";
   } else c.fail("network.id", "Network id is valid", `methodDetails.network ${JSON.stringify(netRaw)} is not stellar:pubnet or stellar:testnet.`);
 
   const chain = ctx.chainFor?.(out.network);
@@ -100,9 +106,24 @@ export async function analyzeMpp(
     out.asset = await checkAsset(c, req.currency, out.network, chain);
     out.recipient = typeof req.recipient === "string" ? req.recipient : undefined;
     checkPayTo(c, "payto.valid", req.recipient);
+    await checkRecipientTrustline(c, out.asset, req.currency, req.recipient, chain);
     out.amount = checkPrice(c, req.amount, out.asset.decimals, out.asset.symbol ?? "USDC");
     const fp = req.methodDetails?.feePayer;
     c.pass("mpp.fee-payer", "Fee sponsorship is declared", fp === true ? "Server sponsors fees (methodDetails.feePayer: true); pull mode only." : "Client pays network fees (no feePayer).");
+  } else if (factory) {
+    const f = rawReq.channelFactory;
+    out.channelFactory = String(f);
+    if (isContract(f)) c.pass("mpp.channel", "Channel factory is a contract address", String(f));
+    else c.fail("mpp.channel", "Channel factory is a contract address", `channelFactory ${JSON.stringify(f)} is not a contract strkey.`);
+    c.skip("mpp.channel.state", "Channel contract answers", "Skipped: the client opens the channel through the factory; there is no channel yet.");
+    out.assetId = typeof rawReq.token === "string" ? rawReq.token : undefined;
+    out.asset = await checkAsset(c, rawReq.token, out.network, chain);
+    out.recipient = typeof rawReq.recipient === "string" ? rawReq.recipient : undefined;
+    checkPayTo(c, "payto.valid", rawReq.recipient);
+    await checkRecipientTrustline(c, out.asset, rawReq.token, rawReq.recipient, chain);
+    const dep = typeof rawReq.deposit === "string" && /^\d+$/.test(rawReq.deposit) ? BigInt(rawReq.deposit) : undefined;
+    if (dep === undefined || dep === 0n) c.fail("price.sane", "Price is sane", `deposit ${JSON.stringify(rawReq.deposit)} is not a positive integer amount in base units.`);
+    else c.skip("price.sane", "Price is sane", `Per-request price is not in the challenge; the required channel deposit is ${fromAtomic(dep, out.asset.decimals)} ${out.asset.symbol ?? "units"} (refundWaitingPeriod ${String(rawReq.refundWaitingPeriod)}).`);
   } else {
     // channel: the channel contract fixes token, funder and recipient on-chain.
     const chan = req.channel;
@@ -123,8 +144,10 @@ export async function analyzeMpp(
     out.asset = out.assetId
       ? await checkAsset(c, out.assetId, out.network, chain)
       : { decimals: 7, onChain: false };
-    if (out.recipient) checkPayTo(c, "payto.valid", out.recipient);
-    else c.skip("payto.valid", "Recipient address is valid", "Skipped: recipient is fixed in the channel contract and could not be read.");
+    if (out.recipient) {
+      checkPayTo(c, "payto.valid", out.recipient);
+      await checkRecipientTrustline(c, out.asset, out.assetId, out.recipient, chain);
+    } else c.skip("payto.valid", "Recipient address is valid", "Skipped: recipient is fixed in the channel contract and could not be read.");
     out.amount = checkPrice(c, req.amount, out.asset.decimals, out.asset.symbol ?? "USDC");
   }
   return out;
