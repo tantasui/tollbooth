@@ -19,17 +19,18 @@ Work on `main` with small commits, one concern each. Keep CI green on every push
 Monorepo, shared contract (schemas, generated TS types, Rust serde structs), empty
 facilitator registry, synthetic fixtures, CI, README / AGENTS.md, web shell rendering fixtures.
 
-### 1. Tester (`packages/tester`, `apps/web/app/check`)
+### 1. Tester (`packages/tester`, `apps/web/app/check`): built, mock-tested
 
-1. Record real x402 and MPP challenge / verify / settle exchanges into `shared/fixtures/http/`
-   (with `*.source.md`), from testnet where possible.
-2. HTTP layer behind an interface; a replay transport reads fixtures in tests.
-3. Checks, each producing a `Check`: unpaid request returns 402; challenge parses; challenge
-   names a Stellar network and asset; payment payload builds and signs (testnet key from env);
-   facilitator verify; settle; settlement visible on chain (Horizon / RPC behind an interface);
-   paid response returned; receipt present.
-4. `tollbooth check <url>` prints a readable summary and `--json` emits a `CheckReport`.
-5. `/check` page: paste a report or run against a URL server-side.
+Done: `check`, `pay` (x402, MPP charge), `pay --session`, `keygen --fund`, terminal / JSON /
+Markdown / `--ci` output, `action.yml`, web `/check` with testnet pay and share links,
+misbehaving mock servers and a fake chain for offline tests. Check ids: `docs/checks.md`.
+
+Left:
+
+1. Live run against the demos in `docs/demo-targets.md` (needs network to Stellar testnet).
+2. One real testnet payment per protocol; record the exchange and RPC responses into
+   `shared/fixtures/` with `*.source.md`, and add replay tests on the recordings.
+3. Confirm `stellar tollbooth …` works as a Stellar CLI plugin.
 
 ### 2. Explorer lite (`crates/classifier`, `apps/web/app/explorer`)
 
