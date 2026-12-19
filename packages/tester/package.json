@@ -1,0 +1,25 @@
+{
+  "name": "@tollbooth/tester",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tollbooth tester: checks an x402 or MPP endpoint on Stellar end to end",
+  "type": "module",
+  "bin": {
+    "tollbooth": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "tsx src/cli.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tollbooth/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
