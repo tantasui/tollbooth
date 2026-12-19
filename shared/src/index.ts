@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv, type ErrorObject, type ValidateFunction } from "ajv";
 import addFormatsModule from "ajv-formats";
@@ -6,12 +7,14 @@ import addFormatsModule from "ajv-formats";
 export type * from "./types.js";
 import type { CheckReport, ClassifiedPayment, FacilitatorRegistry } from "./types.js";
 
+// Built with path.join (not new URL(..., import.meta.url)) so Next/Turbopack does not try to bundle the dirs.
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** Absolute path to shared/schemas/. */
-export const schemasDir = fileURLToPath(new URL("../schemas/", import.meta.url));
+export const schemasDir = join(root, "schemas") + sep;
 /** Absolute path to shared/fixtures/. */
-export const fixturesDir = fileURLToPath(new URL("../fixtures/", import.meta.url));
+export const fixturesDir = join(root, "fixtures") + sep;
 /** Absolute path to shared/facilitators.json. */
-export const facilitatorsPath = fileURLToPath(new URL("../facilitators.json", import.meta.url));
+export const facilitatorsPath = join(root, "facilitators.json");
 
 const SCHEMA_FILES = [
   "common.schema.json",
