@@ -19,5 +19,16 @@
   },
   "devDependencies": {
     "tsx": "^4.23.16"
+  },
+  "pnpm": {
+    "overrides": {
+      "axios": "^1.16.1",
+      "@stellar/stellar-sdk": "^17.5.0"
+    },
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "@stellar/mpp>@stellar/stellar-sdk": "17"
+      }
+    }
   }
 }

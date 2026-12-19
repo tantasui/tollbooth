@@ -135,8 +135,8 @@ export function decodeEnvelope(envelopeXdr: string, passphrase: string): Decoded
   const inner = parsed instanceof FeeBumpTransaction ? parsed.innerTransaction : parsed;
   const feeBid = BigInt(parsed.fee);
   const env = inner.toEnvelope();
-  const ext = env.v1().tx().ext();
-  const resourceFee = ext.switch() === 1 ? BigInt(ext.sorobanData().resourceFee().toString()) : 0n;
+  const ext = env.type === "envelopeTypeTx" ? env.value.tx.ext : undefined;
+  const resourceFee = ext?.type === "sorobanData" ? BigInt(ext.value.resourceFee.toString()) : 0n;
   const ops = inner.operations.length;
   const slots = BigInt(ops + (feeBump ? 1 : 0));
   const result: DecodedInvocation = {
@@ -150,11 +150,11 @@ export function decodeEnvelope(envelopeXdr: string, passphrase: string): Decoded
     args: [],
   };
   const op = inner.operations[0];
-  if (op?.type === "invokeHostFunction" && op.func.switch().name === "hostFunctionTypeInvokeContract") {
-    const ic = op.func.invokeContract();
-    result.contract = Address.fromScAddress(ic.contractAddress()).toString();
-    result.fn = ic.functionName().toString();
-    result.args = ic.args().map((a) => scValToNative(a));
+  if (op?.type === "invokeHostFunction" && op.func.type === "hostFunctionTypeInvokeContract") {
+    const ic = op.func.invokeContract;
+    result.contract = Address.fromScAddress(ic.contractAddress).toString();
+    result.fn = ic.functionName.toString();
+    result.args = ic.args.map((a) => scValToNative(a));
   }
   return result;
 }

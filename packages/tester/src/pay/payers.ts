@@ -1,5 +1,5 @@
 import { Keypair } from "@stellar/stellar-sdk";
-import { Transaction as Tx17, TransactionBuilder as TB17 } from "stellar-sdk-17";
+import { Transaction as Tx17, TransactionBuilder as TB17 } from "@stellar/stellar-sdk";
 import { x402Client } from "@x402/core/client";
 import type { PaymentPayload, PaymentRequired, PaymentRequirements } from "@x402/core/types";
 import { createEd25519Signer, getNetworkPassphrase } from "@x402/stellar";

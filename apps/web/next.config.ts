@@ -7,7 +7,6 @@ const nextConfig: NextConfig = {
   serverExternalPackages: [
     "@tollbooth/tester", "@tollbooth/shared",
     "@stellar/stellar-sdk",
-    "stellar-sdk-17",
     "@x402/core",
     "@x402/stellar",
     "@stellar/mpp",
