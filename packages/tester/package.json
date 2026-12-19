@@ -2,10 +2,11 @@
   "name": "@tollbooth/tester",
   "version": "0.1.0",
   "private": true,
-  "description": "Tollbooth tester: checks an x402 or MPP endpoint on Stellar end to end",
+  "description": "Tollbooth: test x402 and MPP paid endpoints on Stellar end to end",
   "type": "module",
   "bin": {
-    "tollbooth": "./dist/cli.js"
+    "tollbooth": "./dist/cli.js",
+    "stellar-tollbooth": "./dist/cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -14,12 +15,30 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tollbooth/shared": "workspace:*"
+    "@stellar/mpp": "0.7.1",
+    "@stellar/stellar-sdk": "^15.1.0",
+    "@tollbooth/shared": "workspace:*",
+    "@x402/core": "~2.34.0",
+    "@x402/stellar": "~2.34.0",
+    "mppx": "0.6.31",
+    "stellar-sdk-17": "npm:@stellar/stellar-sdk@^17.5.0",
+    "viem": "^2.58.14"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",
     "vitest": "^4.1.12"
-  }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
 }
