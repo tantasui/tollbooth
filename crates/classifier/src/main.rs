@@ -1,42 +1,80 @@
 use std::process::ExitCode;
 
+use tollbooth_classifier::cli::{self, Args};
 use tollbooth_classifier::ClassifiedPayment;
 
 const HELP: &str = "tollbooth-classify - find and classify x402 / MPP payments on Stellar
 
 Usage:
-  tollbooth-classify scan [--network stellar:pubnet]
-      Scan recent ledgers and classify payments. (NOT IMPLEMENTED YET)
+  tollbooth-classify ingest --network pubnet|testnet [--from <ledger>] [--to <ledger>]
+                            [--db explorer.sqlite] [--rpc <url>] [--mode scan|events]
+                            [--max-pages N] [--hubble]
+      Read transactions from Stellar RPC, classify them, store them in SQLite.
+      Resumes from the stored cursor unless --from is given. --mode events
+      first asks getEvents for transfer events on known tokens and fetches only
+      those transactions (mainnet has 200+ transactions per ledger).
+      RPC keeps only a recent window (about 7 days on most providers);
+      --hubble prints how to backfill from SDF's Hubble dataset instead.
+  tollbooth-classify serve [--db explorer.sqlite] [--port 8790]
+      JSON API: /stats, /payments, /payments/<tx>, /candidates, /health.
+  tollbooth-classify mcp [--db explorer.sqlite]
+      MCP server on stdio with the same queries as tools.
+  tollbooth-classify candidates [--db explorer.sqlite] [--network pubnet] [--min-txs 3]
+      Propose submitter accounts that sponsor many single transfers, for HUMAN
+      review. Nothing is written to facilitators.json.
+  tollbooth-classify classify-tx --network pubnet|testnet [--rpc <url>] <txhash>...
+      Fetch and classify single transactions; prints JSON.
+  tollbooth-classify fetch-tx --network pubnet|testnet [--rpc <url>] <txhash>
+      Print the raw RPC transaction (for recording fixtures).
   tollbooth-classify validate <file.json>
       Check that a file holds a ClassifiedPayment or an array of them.
+
+Common options:
+  --registry <facilitators.json>   default: the copy built into this binary
+  --channel-wasm <hex>             add a channel contract wasm hash (repeatable)
 ";
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    match args.first().map(String::as_str) {
-        None | Some("-h" | "--help") => {
+    let raw: Vec<String> = std::env::args().skip(1).collect();
+    let Some(cmd) = raw.first().cloned() else {
+        print!("{HELP}");
+        return ExitCode::SUCCESS;
+    };
+    let args = match Args::parse(&raw[1..]) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("{e}\n\n{HELP}");
+            return ExitCode::from(64);
+        }
+    };
+    let result = match cmd.as_str() {
+        "-h" | "--help" | "help" => {
             print!("{HELP}");
-            ExitCode::SUCCESS
+            Ok(())
         }
-        Some("scan") => {
-            eprintln!("tollbooth-classify scan is not implemented yet. See README 'What's done / mocked'.");
-            ExitCode::from(2)
-        }
-        Some("validate") => match args.get(1) {
-            Some(path) => validate(path),
-            None => {
-                eprintln!("usage: tollbooth-classify validate <file.json>");
-                ExitCode::from(64)
-            }
-        },
-        Some(other) => {
-            eprintln!("unknown command: {other}\n\n{HELP}");
-            ExitCode::from(64)
+        "validate" => return validate(args.positional.first().map(String::as_str)),
+        "classify-tx" => cli::classify_tx(&args),
+        "fetch-tx" => cli::fetch_tx(&args),
+        "ingest" => cli::ingest(&args),
+        "serve" => cli::serve(&args),
+        "mcp" => cli::mcp(&args),
+        "candidates" => cli::candidates(&args),
+        other => Err(format!("unknown command: {other}\n\n{HELP}")),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
         }
     }
 }
 
-fn validate(path: &str) -> ExitCode {
+fn validate(path: Option<&str>) -> ExitCode {
+    let Some(path) = path else {
+        eprintln!("usage: tollbooth-classify validate <file.json>");
+        return ExitCode::from(64);
+    };
     let text = match std::fs::read_to_string(path) {
         Ok(t) => t,
         Err(e) => {
