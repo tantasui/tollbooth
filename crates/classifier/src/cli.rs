@@ -274,3 +274,20 @@ pub fn candidates(a: &Args) -> Result<(), String> {
         "candidates": items,
     }))
 }
+
+/// Snapshot of /stats and /payments for one network, for the web page when
+/// no live API is configured.
+pub fn export(a: &Args) -> Result<(), String> {
+    let store = db(a)?;
+    let n = a.network()?;
+    let mut f = crate::store::PaymentFilter::new(n);
+    f.limit = a.num("limit")?.unwrap_or(500);
+    let payments = store.payments(&f)?;
+    let stats = store.stats(n, "low")?;
+    print_json(&serde_json::json!({
+        "generatedAt": now(),
+        "network": n,
+        "stats": stats,
+        "payments": payments,
+    }))
+}

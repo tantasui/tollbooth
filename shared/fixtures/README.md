@@ -8,12 +8,13 @@ endpoints, and CI must be reproducible.
 |---|---|---|
 | `check-reports/` | Valid `CheckReport` documents | `synthetic-*`: hand-written to exercise the schema; URLs, hashes and scores are made up. `recorded-*`: real tester output from live testnet runs, each with a `*.source.md`. |
 | `classified-payments/` | Valid `ClassifiedPayment` documents | **Synthetic.** Addresses are checksum-valid StrKeys built from repeated bytes (`0x11…`, `0x22…`); they are not real participants. Tx hashes are `aaa…`/`bbb…`/`ccc…`. |
+| `rpc-txs/` | Stellar RPC transactions (`getTransactions` item form) | **Recorded** from testnet with `tollbooth-classify fetch-tx`; each has a `*.source.md` saying why it is there and what label it must get. Replayed by `crates/classifier/tests`. |
+| `explorer/` | `/explorer` snapshots (stats + payments) | **Recorded** classifier output, each with a `*.source.md` giving the ledger coverage. |
 | `invalid/` | Documents both the TS and Rust sides must reject | Synthetic. The file name says what is wrong. |
 
 Planned (not yet present):
 
 - `http/` — recorded request/response pairs from real x402 and MPP endpoints, replayed by the tester.
-- `horizon/` / `rpc/` — recorded Horizon and Soroban RPC responses for real mainnet transactions, replayed by the classifier.
 
 Rules for recorded fixtures:
 

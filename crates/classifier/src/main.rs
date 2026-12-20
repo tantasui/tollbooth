@@ -24,6 +24,8 @@ Usage:
   tollbooth-classify candidates [--db explorer.sqlite] [--network pubnet] [--min-txs 3]
       Propose submitter accounts that sponsor many single transfers, for HUMAN
       review. Nothing is written to facilitators.json.
+  tollbooth-classify export --network pubnet|testnet [--db explorer.sqlite] [--limit 500]
+      Print a JSON snapshot (stats + payments) for the web page.
   tollbooth-classify classify-tx --network pubnet|testnet [--rpc <url>] <txhash>...
       Fetch and classify single transactions; prints JSON.
   tollbooth-classify fetch-tx --network pubnet|testnet [--rpc <url>] <txhash>
@@ -61,6 +63,7 @@ fn main() -> ExitCode {
         "serve" => cli::serve(&args),
         "mcp" => cli::mcp(&args),
         "candidates" => cli::candidates(&args),
+        "export" => cli::export(&args),
         other => Err(format!("unknown command: {other}\n\n{HELP}")),
     };
     match result {
