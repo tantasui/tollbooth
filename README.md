@@ -18,6 +18,39 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 > payments in a full 7-day events pass plus a 52 713-transaction scan. Details in
 > [What's done / mocked](#whats-done--mocked).
 
+## What Tollbooth found
+
+Things we learned by pointing these tools at the real networks (December 2026). Each one
+links to the evidence.
+
+- **Agent payments on Stellar mainnet are still too rare to see.** Over the RPC's whole ~7-day
+  window, the explorer watched every transfer to Stellar's mainnet x402 demo address and every
+  payment-channel `open`/`close` event from any contract. It also read every transaction in a
+  52,713-transaction slice. It found **0** x402 or MPP payments. On testnet the same code labels
+  56 (12 at high confidence). This is a measurement of a young market, not a broken
+  classifier: our own x402 payment is a test fixture that the classifier labels correctly.
+  ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
+  [methodology](docs/explorer-methodology.md))
+- **Stellar's x402 demo doesn't settle through the public facilitator.** Our 100/100 payment
+  to it, and 16 others the explorer found, were fee-bumped by one account
+  (`GA6THKUY…VH7TL`) that no public page names. An agent can't tell from the chain who settled
+  its payment. ([tx](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582))
+- **The `@stellar/mpp` you install from npm ships invalid mainnet token ids.** In 0.7.1, still
+  the latest, `USDC_SAC_MAINNET` is missing its last two characters and `XLM_SAC_MAINNET` is
+  not a valid id at all. It was fixed upstream in September but never released
+  ([#68](https://github.com/stellar/stellar-mpp-sdk/issues/68)); `check` flags it as an invalid
+  asset.
+- **x402 and MPP don't share an SDK today.** `@x402/stellar` needs `@stellar/stellar-sdk` 17;
+  `@stellar/mpp` 0.7.1 breaks on 17 (release requested in
+  [#108](https://github.com/stellar/stellar-mpp-sdk/issues/108)); and SDK 15 can't parse current
+  testnet ledger headers. Tollbooth runs both SDKs side by side to test both protocols.
+- **Minimum-fee bids are the default.** Stock `@stellar/mpp` bids 100 stroops, the network
+  minimum, which Stellar's own guide names as a cause of mainnet settlement timeouts under surge
+  pricing. `pay` warns on it (`onchain.fee`), and did on our live MPP payment.
+- **Test USDC doesn't need the captcha faucet.** The testnet DEX sells Circle's test USDC for
+  test XLM; `keygen --fund` now buys it (from 0.2.0), so a new user gets from nothing to a real
+  x402 payment with two commands.
+
 ## Who it's for
 
 - **Builders of paid APIs on Stellar** who want to know their x402 / MPP endpoint actually

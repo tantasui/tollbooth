@@ -55,11 +55,18 @@ Facts read from published code, not READMEs:
   `onchain.fee` / `session.close.fee` WARN on stock `@stellar/mpp` servers.
 - `@stellar/mpp` 0.7.1 channel server returns the close transaction hash as the receipt
   `reference`.
-- **Bug found:** `@stellar/mpp` 0.7.1 exports `USDC_SAC_MAINNET =
+- **Shipped bug:** `@stellar/mpp` 0.7.1 exports `USDC_SAC_MAINNET =
   "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI"` (54 characters, fails
-  `StrKey.isValidContract`) and `XLM_SAC_MAINNET` (55 characters, also invalid). The Stellar
-  docs and `@x402/stellar` give mainnet USDC as `CCW67…SJMI75` (56 characters, valid).
-  Tollbooth takes USDC ids from `@x402/stellar` and flags the truncated id as an invalid asset.
+  `StrKey.isValidContract`) and `XLM_SAC_MAINNET = "CAS3J7GYLGVE45MR3HPSFG352DAANEV5GGMFTO3IZIE4JMCDALQO57Y"`
+  (55 characters, a different string, also invalid). Derived with the SDK
+  (`Asset.contractId(Networks.PUBLIC)`), the right ids are `CCW67…SJMI75` and
+  `CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA`; both testnet ids are right.
+  **Already known upstream** (checked 2026-12-20): reported in
+  [stellar-mpp-sdk#68](https://github.com/stellar/stellar-mpp-sdk/issues/68), fixed on `main`
+  by #69 on 2026-09-09, but 0.7.1 is still the latest on npm, so installs still get the bad ids.
+  A release is requested in [#108](https://github.com/stellar/stellar-mpp-sdk/issues/108) (for
+  the SDK 17 break below). Tollbooth takes USDC ids from `@x402/stellar` and flags the bad id as
+  an invalid asset.
 
 ## Other repos (README only)
 
@@ -89,7 +96,9 @@ and its playbooks `x402.md` and `mpp.md` in the same folder.
   (`XDR Read Error: unknown StellarValueType member for value 3`). `getLatestLedger` fails,
   while `getAccount` and simulation still work. The tester's RPC reader uses SDK 17.5.0.
 - `@stellar/mpp` 0.7.1 (latest on npm) works on its peer SDK 15 for a pull-mode charge
-  payment today, but not on SDK 17 (it calls `toEnvelope().v1()`), so it stays on 15.
+  payment today, but not on SDK 17 (it calls `toEnvelope().v1()`), so it stays on 15. Known
+  upstream: fixed on `main`, release requested in
+  [stellar-mpp-sdk#108](https://github.com/stellar/stellar-mpp-sdk/issues/108) (open).
 - `@stellar/mpp` clients bound the transaction by the challenge's `expires` when present, not
   by the `timeout` option (`dist/charge/client/Charge.js`: `setTimebounds(0, expiresTimestamp)`).
 - Stellar's hosted MPP demo (`mpp-server.stellar.buzz/chat`, found in the mpp.stellar.buzz
