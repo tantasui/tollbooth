@@ -42,18 +42,19 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@v4
-      with:
-        version: 10
     - uses: actions/setup-node@v4
       with:
         node-version: 22
+    # No pnpm/action-setup: it fails when the calling repo's package.json pins pnpm too.
+    # Corepack (bundled with Node 22) runs the pnpm version this repo's packageManager pins.
     - name: Build tollbooth
       shell: bash
       working-directory: ${{ github.action_path }}
+      env:
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       run: |
-        pnpm install --frozen-lockfile --filter @tollbooth/tester...
-        pnpm --filter @tollbooth/tester... build
+        corepack pnpm install --frozen-lockfile --filter @tollbooth/tester...
+        corepack pnpm --filter @tollbooth/tester... build
     - name: Run tollbooth
       id: run
       shell: bash
