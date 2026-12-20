@@ -21,6 +21,9 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 > real x402 payments on mainnet** (March to December 2026, 16 payers, 2 paid APIs) and 56 on
 > testnet (12 at high confidence). Details in [What's done / mocked](#whats-done--mocked).
 
+**Reviewing Tollbooth?** [`docs/FOR-REVIEWERS.md`](docs/FOR-REVIEWERS.md) is a ten-minute path
+through things you can check yourself.
+
 ## What Tollbooth found
 
 Things we learned by pointing these tools at the real networks (December 2026). Each one
