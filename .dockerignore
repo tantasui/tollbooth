@@ -1,0 +1,12 @@
+.git
+.github
+.brimble
+**/node_modules
+**/dist
+**/.next
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+target
+crates
+coverage

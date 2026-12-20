@@ -161,6 +161,12 @@ are shared as `/check?r=…` links that carry the report itself; nothing is stor
 refuses private and loopback hosts unless `TOLLBOOTH_WEB_ALLOW_PRIVATE=1` is set (for local
 demos against the mocks).
 
+To run the production build in a container (the host can set `PORT`; default 3000):
+
+```sh
+docker build -t tollbooth-web . && docker run --rm -p 3000:3000 tollbooth-web
+```
+
 ### Explorer
 
 ```sh
