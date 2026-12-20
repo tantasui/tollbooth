@@ -38,13 +38,18 @@ Left:
 
 ### 2. Explorer lite (`crates/classifier`, `apps/web/app/explorer`)
 
-1. Record a small set of real mainnet transactions (Horizon / RPC JSON) into
-   `shared/fixtures/horizon/`, each with a `*.source.md`.
-2. Classifier as a pure function: transaction (+ registry) → `Option<ClassifiedPayment>` with
-   reasons and confidence. Tests on recorded fixtures only.
-3. Fill `shared/facilitators.json` from published sources only.
-4. `tollbooth-classify scan` over a ledger range, JSON lines out.
-5. `/explorer` page renders a recorded scan.
+Done (2026-12-20): XDR decode, x402 / MPP charge / MPP session fingerprints with reasons,
+RPC ingest into SQLite (full scan and events prefilter, resumable), JSON API, MCP server,
+candidates for the registry, `/explorer` and its methodology page, recorded testnet and
+mainnet fixtures. Methodology: `docs/explorer-methodology.md`.
+
+Left:
+
+1. Hubble (BigQuery) backfill behind `--hubble`: needs a GCP project with billing.
+2. Label `settle()` on channels; multi-op and router-contract payments.
+3. Find a mainnet channel wasm hash from a published release or deployment.
+4. Registry: research `candidates` output (e.g. the testnet relayer GA6THKUY…VH7TL) and add
+   only accounts whose operator publishes them.
 
 "Lite" means: a bounded ledger range and a small rule set with honest confidence levels, not a
 full indexer.

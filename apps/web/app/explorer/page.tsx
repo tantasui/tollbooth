@@ -78,7 +78,7 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
       {data.source === "snapshot" && (
         <p className="notice">
           Recorded snapshot from {data.generatedAt?.slice(0, 16).replace("T", " ")} UTC, not live. Coverage:{" "}
-          {stats?.coverage.map((c) => `${c.mode} ledgers ${c.fromLedger}–${c.toLedger} (${c.txsSeen.toLocaleString("en-US")} transactions read)`).join("; ") || "unknown"}.
+          {stats?.coverage.map((c) => c.mode === "events" ? `events ledgers ${c.fromLedger}–${c.toLedger} (watched payees and channel events only)` : `${c.mode} ledgers ${c.fromLedger}–${c.toLedger} (${c.txsSeen.toLocaleString("en-US")} transactions read)`).join("; ") || "unknown"}.
           {" "}Payments outside that range are not counted.
         </p>
       )}

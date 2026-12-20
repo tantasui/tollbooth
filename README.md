@@ -13,7 +13,9 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 > Stellar's x402 demo 100/100 and its MPP demo 90/100. A real MPP charge payment was made,
 > verified on-chain, and replay- and expiry-tested, both from the CLI and from the web page.
 > Not yet verified live: a real **x402 payment** (needs test USDC from a captcha faucet) and
-> **MPP sessions** (mock-tested only). The explorer is still a shell. Details in
+> **MPP sessions** (mock-tested only). The explorer classifies real testnet payments (56 in
+> the recorded snapshot, 12 at high confidence). On mainnet it found **0** x402 or MPP
+> payments in a full 7-day events pass plus a 52 713-transaction scan. Details in
 > [What's done / mocked](#whats-done--mocked).
 
 ## Who it's for
@@ -99,8 +101,23 @@ demos against the mocks).
 
 ### Explorer
 
-`pnpm explorer validate shared/fixtures/classified-payments/synthetic-x402.json` validates
-`ClassifiedPayment` JSON with the Rust types. `scan` exits with "not implemented yet".
+```sh
+# Read testnet's whole RPC window cheaply: transfers to known payees + channel events
+cargo run --release -p tollbooth-classifier -- ingest --network testnet --mode events
+# Read every transaction from a ledger on (resumable; run again to continue)
+cargo run --release -p tollbooth-classifier -- ingest --network pubnet --mode scan --from <ledger> --max-pages 500
+cargo run --release -p tollbooth-classifier -- serve        # JSON API on :8790
+cargo run --release -p tollbooth-classifier -- mcp          # MCP server on stdio, same queries
+cargo run --release -p tollbooth-classifier -- candidates --network testnet   # for human review
+TOLLBOOTH_EXPLORER_API=http://127.0.0.1:8790 pnpm --filter @tollbooth/web dev  # /explorer
+```
+
+Mainnet RPC defaults to `https://rpc.lightsail.network/` (a free provider from the Stellar
+docs); override with `--rpc` or `TOLLBOOTH_RPC_PUBNET`. RPC keeps about 7 days of history;
+`--hubble` explains the BigQuery backfill, which is not wired in. Without
+`TOLLBOOTH_EXPLORER_API`, `/explorer` shows the recorded snapshots in
+`shared/fixtures/explorer/`. How labels are decided, and where they are wrong:
+[docs/explorer-methodology.md](docs/explorer-methodology.md) (also at `/explorer/methodology`).
 
 ### Tests (what CI runs)
 
@@ -116,7 +133,8 @@ may not have network or funded keys. So **every test runs offline**: against fix
 `shared/fixtures/` and against the tester's own mock servers and fake chain in
 `packages/tester/test/fixtures/`. Fixtures are either *recorded* from a real source (with a
 `*.source.md` saying where and when) or *synthetic* (file name starts with `synthetic-`).
-Today all fixtures are synthetic.
+Recorded ones include real testnet and mainnet transactions in `shared/fixtures/rpc-txs/`
+that the classifier tests replay.
 
 Signing and payment always go through the official packages (`@x402/stellar`,
 `@stellar/mpp`, `@stellar/stellar-sdk`); Tollbooth never builds signatures itself. Because of
@@ -129,8 +147,8 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Shared contract (`shared/schemas`) | ✅ Done | JSON Schemas for `CheckReport`, `ClassifiedPayment`, facilitator registry. |
 | Generated TS types | ✅ Done | `pnpm gen:types`; CI fails if stale. |
 | Rust serde structs | ✅ Done | Hand-written; tests check them against fixtures and schema enums. |
-| `shared/facilitators.json` | ⬜ Empty | Format documented in `shared/README.md`. Entries only from public, citable sources. |
-| Fixtures | 🟡 Mostly synthetic | Three recorded live tester reports in `shared/fixtures/check-reports/recorded-*` (with `*.source.md`). No recorded raw HTTP/RPC exchanges yet. |
+| `shared/facilitators.json` | ✅ 5 entries | x402.org's two testnet facilitators, Stellar's x402 demo payees (testnet + mainnet), the MPP demo recipient (testnet). Each with the URL it was read from. `classifier candidates` proposes more for human review. |
+| Fixtures | ✅ Recorded + synthetic | Recorded tester reports (`check-reports/recorded-*`), 10 recorded RPC transactions (`rpc-txs/`: x402, MPP charge shape, session open/close, normal transfer, sponsored non-payment, escrow, fee-bump self-transfer) and two explorer snapshots (`explorer/`), each with a `*.source.md`. |
 | Tester: `check` (x402 + MPP) | ✅ Verified live | 402 status, header decode (official decoders), schema, scheme/intent, network, USDC contract per network, SEP-41 probe via RPC, payTo, recipient trustline, price, timeout, fee sponsorship, facilitator `/supported`. Live: x402 demo 100/100 (x402.org `/supported` included), MPP demo 90/100. |
 | Tester: `pay`, MPP charge | ✅ Verified live | Real payment against the `@stellar/mpp` README charge server on testnet: official signing, settlement, on-chain transfer verified, fee WARN at 100 stroops, replay and expiry rejected. Tx `a3c017bb…d5f6`. |
 | Tester: `pay`, x402 | 🟡 Mock-tested; live up to signing | Live against Stellar's x402 demo: guard and the official signer ran, and `@x402/stellar` refused for lack of test USDC (reported as `pay.sign` fail). Settlement, PAYMENT-RESPONSE and on-chain checks for x402 are only tested against mocks. |
@@ -140,8 +158,9 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Tester: scoring | ✅ Done | pass 1, warn 0.5, fail 0, skip not counted; any fail caps at 49. |
 | GitHub Action (`action.yml`) | 🟡 Mock-tested | Self-test workflow runs it against the mock server; not yet run in GitHub Actions against a live endpoint. |
 | Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100); share links; SSRF guard refuses private/metadata hosts. |
-| Web `/explorer` | 🟡 Mocked | Synthetic data from `shared/fixtures/`. |
-| Classifier: rules, `scan` mainnet | ❌ Not implemented | |
+| Web `/explorer` | ✅ Real data, recorded | Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
+| Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
+| Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. Run on testnet and mainnet (results above). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
 | CI | ✅ Done | pnpm build/typecheck/test, cargo fmt/clippy/test. |
 
 ### Known limits
@@ -162,6 +181,13 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
   defines; `check` warns and checks its fields, and `pay` doesn't support it.
 - The web tester doesn't call a facilitator's `/supported` (the CLI does with `--facilitator`).
 - The web SSRF guard checks DNS once before fetching; it doesn't pin the resolved IP.
+- **Explorer coverage is narrow.** Stellar RPC keeps ~7 days. A full `scan` of mainnet runs
+  at about 1 ledger per second here, so mainnet was scanned for 240 ledgers (plus ~1 450 in
+  an unlogged run), and the 7-day window only through watched payees and channel events.
+  x402 payments to unknown payees via unregistered facilitators outside the scanned ledgers
+  are missed.
+- **Explorer labels are heuristics.** "MPP charge" (payee submits) and medium-confidence x402
+  can be other sponsored flows; see `docs/explorer-methodology.md`.
 
 ## Repository layout
 

@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-20T06:28:18Z",
+  "network": "stellar:pubnet",
+  "payments": [],
+  "stats": {
+    "byAsset": [],
+    "byFacilitator": [],
+    "byKind": [],
+    "count": 0,
+    "coverage": [
+      {
+        "fromLedger": 65970266,
+        "lastRun": "2026-12-20T06:14:12Z",
+        "mode": "events",
+        "runs": 1,
+        "toLedger": 66091175,
+        "txsSeen": 0
+      },
+      {
+        "fromLedger": 66091074,
+        "lastRun": "2026-12-20T06:25:47Z",
+        "mode": "scan",
+        "runs": 1,
+        "toLedger": 66091313,
+        "txsSeen": 52713
+      }
+    ],
+    "daily": [],
+    "minConfidence": "low",
+    "network": "stellar:pubnet",
+    "sponsoredTransfers": {
+      "total": 10,
+      "unlabelled": 10
+    },
+    "topPayees": [],
+    "topPayers": [],
+    "uniquePayees": 0,
+    "uniquePayers": 0
+  }
+}

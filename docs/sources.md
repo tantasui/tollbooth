@@ -1,6 +1,6 @@
 # Sources
 
-What the tester is built on, where each fact comes from, and how it was read. Read on
+What the tester and the explorer are built on, where each fact comes from, and how it was read. Read on
 2026-12-19 unless noted.
 
 **Access note.** At first the cloud build environment could not reach `developers.stellar.org`
@@ -106,3 +106,44 @@ and its playbooks `x402.md` and `mpp.md` in the same folder.
 
 - https://mpp.dev and https://paymentauth.org/draft-stellar-charge-00: the MPP wire format is
   taken from `mppx` and the `@stellar/mpp` schemas instead.
+
+## Explorer (read 2026-12-20)
+
+| Source | Used for |
+|---|---|
+| [RPC `getTransactions`](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getTransactions) | `startLedger` *or* `pagination.cursor` (then no `startLedger`), `limit` 1–200 (default 50); items carry `envelopeXdr`, `resultXdr`, `resultMetaXdr`, `events.contractEventsXdr`, `feeBump`, `createdAt`; paging works only inside the provider's history retention |
+| [RPC `getEvents`](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getEvents) | contract-event filters by contract id and topic (`*`, `**`), `startLedger`/`endLedger`, cursor paging; retention: "stock default of 120960 ledgers (about 7 days)", inspect with `getHealth` (`ledgerRetentionWindow`, `oldestLedger`) |
+| [RPC providers](https://developers.stellar.org/docs/data/apis/rpc/providers) | SDF runs testnet RPC only; mainnet default is Lightsail Network (`rpc.lightsail.network`, listed free). Its "full archive" endpoint answered with a 64-ledger window on 2026-12-20, so it is not used |
+| [Stellar Asset Contract](https://developers.stellar.org/docs/tokens/stellar-asset-contract) | an issuer on either side of a SAC transfer emits `mint`/`burn`, not `transfer` |
+| [CAP-46-6](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0046-06.md), [CAP-67](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0067.md) | `transfer` event: topics `["transfer", from, to, sep0011_asset]`, data `i128` amount, or a map `{amount, to_muxed_id}` for muxed destinations; classic operations emit the same events since protocol 23 |
+| [`exact` scheme on Stellar](https://github.com/coinbase/x402/blob/main/specs/schemes/exact/scheme_exact_stellar.md) | client signs an auth entry for `transfer(from, to, amount)`; the facilitator submits and pays the fee (`areFeesSponsored`) |
+| [x402 docs, facilitators](https://developers.stellar.org/docs/build/agentic-payments/x402) | facilitators on Stellar: x402.org (testnet), OpenZeppelin Channels (testnet + mainnet, API key), Vellar (testnet), Rail402 (testnet + mainnet, key). OZ's plugin "leverages OpenZeppelin Channels to submit transactions" (channel accounts + fee bump) |
+| https://www.x402.org/facilitator/supported | `signers["stellar:*"]`: GC6CSX…YN3K, GC5OLU…NRET → `facilitators.json` (testnet) |
+| https://stellar.org/x402-demo/api/protected/mainnet and `/testnet` | payTo in the `PAYMENT-REQUIRED` header → `facilitators.json` `x402-payee` entries |
+| `POST https://mpp-server.stellar.buzz/chat` | 402 `request.recipient` → `mpp-service` entry; `channelFactory` CDT3…NJ44 |
+| [stellar-experimental/one-way-channel](https://github.com/stellar-experimental/one-way-channel) @ `25dea1b` | channel functions (`__constructor`, `top_up`, `settle`, `close`, `close_start`, `refund`, getters), events `open`/`close`/`withdraw`/`refund`; `close` requires the recipient's auth, pays out, then refunds the funder; the factory's `open` deploys a channel and has a `wasm_hash()` getter |
+| [`stellar-xdr` 30.0.0](https://crates.io/crates/stellar-xdr) | XDR decoding (protocol 30, mainnet's version on 2026-12-20 per `getNetwork`) |
+
+How the channel wasm hashes were found (never guessed):
+
+- `605c9ea164a36fe771fdbdf38cd99f20ca8c25cbaa6de8ac43bcff72f7397bcf`: simulated `wasm_hash()`
+  on the testnet factory CDT3EF73C25AIENBQMIH2PCMQWEXT4YE73ED5SJIARWF4QROL7N6NJ44.
+- `fa20901bbf72ffb32f8ffbf366b0b713191708ba93fac2e3127c18e6f7277bc4`: the wasm of contracts
+  found through testnet `open` events (e.g. tx `a9ae1fba…b481`). Downloaded the code with
+  `getLedgerEntries` (its SHA-256 equals the hash), and its `contractspecv0` section lists every
+  channel function above. Interface match, not a release: labels from it are medium.
+- `56a900a5…99e9` also emits `close` but its spec is an escrow ("basket", "attestation"): not
+  a channel; kept as a false-positive fixture.
+
+Found live (2026-12-20):
+
+- Testnet x402 demo payments are fee-bumped by GA6THKUY…VH7TL with varying inner sources
+  (channel-account pattern). No public page names this account, so it is not in the
+  registry; `candidates` lists it.
+- Mainnet, ledgers 65970266–66091175 (the RPC's whole window): no USDC `transfer` to the
+  demo's mainnet payTo, and no contract emitted an `open` or `close` event.
+- Mainnet full scan, ledgers 66091074–66091313 (52 713 txs) plus an unlogged run over
+  66088296–66089747: 0 payments. Sponsored transfers seen were fee-bumped self-signed USDC
+  transfers (mostly by GBVVWAJ7…GT34) and one 5 000 USDC contract-wallet transfer submitted
+  by a third party (tx 6ebf9673…c910); none fit an x402 or MPP rule.
+- Hubble (BigQuery) backfill was not tried: no Google Cloud credentials in this environment.
