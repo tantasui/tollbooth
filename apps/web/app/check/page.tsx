@@ -4,7 +4,7 @@ import type { CheckReport } from "@tollbooth/shared/types";
 import { assertPublicUrl, guardedFetch } from "@/lib/guard";
 import { decodeReport, encodeReport } from "@/lib/share";
 import { sampleReports } from "@/lib/fixtures";
-import { PayForm } from "./PayButton";
+import { CheckForm } from "./CheckForm";
 import { Report } from "./Report";
 
 export const metadata: Metadata = { title: "Tester · Tollbooth" };
@@ -36,20 +36,16 @@ export default async function CheckPage({ searchParams }: { searchParams: Search
 
   return (
     <>
-      <h1>Tester</h1>
+      <h1>Check a paid endpoint</h1>
       <p className="lede">
-        Paste an x402 or MPP endpoint. <strong>Check</strong> reads the 402 challenge and never pays.{" "}
-        <strong>Pay on testnet</strong> makes one real testnet payment and verifies it on-chain.
+        Paste an x402 or MPP endpoint on Stellar. Tollbooth walks every step an agent would take to pay it and
+        scores the result.
       </p>
-      <form method="get" action="/check" className="url-form">
-        <input type="url" name="url" required placeholder="https://api.example.com/paid" defaultValue={report?.url ?? url} aria-label="Endpoint URL" />
-        <button type="submit">Check</button>
-      </form>
-      <PayForm url={report?.url ?? url} enabled={payEnabled} cap={cap} />
-      {error && <p className="error">{error}</p>}
+      <CheckForm url={report?.url ?? url} payEnabled={payEnabled} cap={cap} />
+      {error && <p className="error" role="alert">{error}</p>}
       {report && <Report report={report} shareHref={`/check?r=${encodeReport(report)}`} />}
       {!report && !error && example && (
-        <p className="meta">
+        <p className="meta after-form">
           No URL yet? <a href={`/check?r=${encodeReport(example.data)}`}>See a real report</a> (Stellar&apos;s x402 demo, recorded
           on testnet). Same checks from a terminal: <code>pnpm tester check &lt;url&gt;</code>.
         </p>
