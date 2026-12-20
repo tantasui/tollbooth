@@ -11,6 +11,7 @@ import {
   loadExplorer,
   type Network,
   short,
+  type Stats,
   units,
 } from "@/lib/explorer";
 
@@ -78,7 +79,7 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
       {data.source === "snapshot" && (
         <p className="notice">
           Recorded snapshot from {data.generatedAt?.slice(0, 16).replace("T", " ")} UTC, not live. Coverage:{" "}
-          {stats?.coverage.map((c) => c.mode === "events" ? `events ledgers ${c.fromLedger}–${c.toLedger} (watched payees and channel events only)` : `${c.mode} ledgers ${c.fromLedger}–${c.toLedger} (${c.txsSeen.toLocaleString("en-US")} transactions read)`).join("; ") || "unknown"}.
+          {stats?.coverage.map(coverageText).join("; ") || "unknown"}.
           {" "}Payments outside that range are not counted.
         </p>
       )}
@@ -107,7 +108,9 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
             <p className="meta">
               Coverage is uneven: {stats.coverage.map((c) => c.mode === "scan"
                 ? `every transaction was read for ledgers ${c.fromLedger}–${c.toLedger}`
-                : `elsewhere only transfers to watched payees and channel open/close events were read (ledgers ${c.fromLedger}–${c.toLedger})`).join("; ")}.
+                : c.mode === "horizon"
+                  ? `for payees in the registry, their whole history was read from Horizon (ledgers ${c.fromLedger}–${c.toLedger})`
+                  : `elsewhere only transfers to watched payees and channel open/close events were read (ledgers ${c.fromLedger}–${c.toLedger})`).join("; ")}.
               {" "}Read a tall day as "scanned in full", not as "busier".
             </p>
           )}
@@ -174,4 +177,12 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
       {payments.length > 200 && <p className="meta">Showing 200 of {payments.length}.</p>}
     </>
   );
+}
+
+type Coverage = Stats["coverage"][number];
+function coverageText(c: Coverage): string {
+  if (c.mode === "events") return `events ledgers ${c.fromLedger}–${c.toLedger} (watched payees and channel events only)`;
+  if (c.mode === "horizon")
+    return `full history of transfers to registered payees from Horizon, ledgers ${c.fromLedger}–${c.toLedger} (${c.txsSeen.toLocaleString("en-US")} transactions)`;
+  return `${c.mode} ledgers ${c.fromLedger}–${c.toLedger} (${c.txsSeen.toLocaleString("en-US")} transactions read)`;
 }

@@ -48,7 +48,8 @@ describe("labels", () => {
   it("names assets and converts stroops", () => {
     expect(assetLabel("native")).toBe("XLM");
     expect(assetLabel("USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5")).toBe("USDC");
-    expect(assetLabel("CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75")).toBe("CCW6…MI75");
+    expect(assetLabel("CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75")).toBe("USDC");
+    expect(assetLabel("CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR")).toBe("CADQ…P5KR");
     expect(units(100000)).toBe(0.01);
   });
 });

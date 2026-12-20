@@ -102,7 +102,15 @@ export async function loadExplorer(network: Network): Promise<ExplorerData> {
 /** Amount in smallest units → display units (Stellar assets use 7 decimals). */
 export const units = (n: number) => n / 1e7;
 
-export const assetLabel = (a: string) => (a === "native" ? "XLM" : a.includes(":") ? a.split(":")[0] : `${a.slice(0, 4)}…${a.slice(-4)}`);
+/** Circle USDC's asset contracts (same ids as the classifier's default_tokens and @x402/stellar). */
+const KNOWN_ASSETS: Record<string, string> = {
+  CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75: "USDC",
+  CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA: "USDC",
+  CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC: "XLM",
+};
+
+export const assetLabel = (a: string) =>
+  a === "native" ? "XLM" : KNOWN_ASSETS[a] ?? (a.includes(":") ? a.split(":")[0] : `${a.slice(0, 4)}…${a.slice(-4)}`);
 
 export const short = (s: string) => (s.length > 12 ? `${s.slice(0, 5)}…${s.slice(-4)}` : s);
 
