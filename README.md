@@ -23,13 +23,16 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 Things we learned by pointing these tools at the real networks (December 2026). Each one
 links to the evidence.
 
-- **Agent payments on Stellar mainnet are still too rare to see.** Over the RPC's whole ~7-day
-  window, the explorer watched every transfer to Stellar's mainnet x402 demo address and every
-  payment-channel `open`/`close` event from any contract. It also read every transaction in a
-  52,713-transaction slice. It found **0** x402 or MPP payments. On testnet the same code labels
-  56 (12 at high confidence). This is a measurement of a young market, not a broken
-  classifier: our own x402 payment is a test fixture that the classifier labels correctly.
-  ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
+- **Agent payments on Stellar mainnet are real but sparse.** Over the RPC's whole ~7-day
+  window (13–20 Dec), the explorer watched every transfer to Stellar's mainnet x402 demo address
+  and to Nirium's mainnet billing account, and every payment-channel `open`/`close` event from
+  any contract. It also read every transaction in a 52,713-transaction slice. It found **0**
+  x402 or MPP payments. That matches the one public count we found: Nirium reports 43 settled
+  x402 payments to that account over five months, the last on 9 Dec
+  ([their evidence](https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md)). On
+  testnet the same code labels 56 (12 at high confidence), and our own x402 payment is a test
+  fixture it labels correctly, so this is a measurement of a young market, not a blind
+  classifier. ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
   [methodology](docs/explorer-methodology.md))
 - **Stellar's x402 demo doesn't settle through the public facilitator.** Our 100/100 payment
   to it, and 16 others the explorer found, were fee-bumped by one account

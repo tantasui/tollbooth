@@ -16,4 +16,9 @@ It holds **zero labelled payments**. That is the finding, not a bug.
 - Not in this snapshot: an earlier scan of ledgers 66088296–66089747 (~1 450 ledgers) that was
   stopped by hand before it logged its coverage. It also found 0 payments and 68 sponsored
   transfers, all fee-bump-only (66 by GBVVWAJ7…GT34).
+- Separate check, not in this snapshot (2026-12-20): `ingest --mode events --watch
+  GCLBBPON256CV7ATEHM5B54BOKNC7GX53MBINJ42MHVXGDMMZ3ZWKBHP --no-channels` (Nirium's mainnet
+  billing account, from https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md) over
+  ledgers 65976350–66097259: 0 USDC transfers to it. Nirium's EVIDENCE.md lists 43 x402 payments
+  from 9 Jul to 9 Dec 2026, all before this window.
 - Regenerate by re-running both commands into one database and exporting again. Never edit by hand.
