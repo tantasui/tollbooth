@@ -112,9 +112,15 @@ TOLLBOOTH_SECRET=S... TOLLBOOTH_COMMITMENT_SECRET=S... \
 ```
 
 Output: terminal report by default, `--json` (a `CheckReport`), `--md`, `--ci` (exit 1 on any
-fail; `--fail-on-warn` too). `pnpm tester help` lists every flag. The package installs two
-bins, `tollbooth` and `stellar-tollbooth`; the second is meant to let `stellar tollbooth …` work
-as a Stellar CLI plugin (naming rule taken from stellar-cli's help, not yet tried).
+fail; `--fail-on-warn` too). `pnpm tester help` lists every flag.
+
+**Stellar CLI plugin.** The `stellar-tollbooth` bin makes Tollbooth a plugin of the official
+`stellar` CLI: after `npm install -g tollbooth-stellar`, `stellar plugin ls` lists `tollbooth`
+and `stellar tollbooth check <url>` runs it. Tried 2026-12-20 with stellar-cli 30.1.0 on Linux
+(x402 demo: 100/100). stellar-cli runs any `stellar-<name>` on PATH
+([source](https://github.com/stellar/stellar-cli/blob/main/cmd/soroban-cli/src/commands/plugin/default.rs));
+on Windows `plugin ls` only lists `.exe` plugins, so npm's `.cmd` shim may not show there
+(untested).
 
 **npm package:** published as `tollbooth-stellar` (the name `stellar-tollbooth` belongs to an
 unrelated project). To release: bump `version` in `packages/tester/package.json`, run

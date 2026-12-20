@@ -36,7 +36,7 @@ Left:
    with it).
 2. Support factory-based MPP sessions once a package defines them (Stellar's demo uses them).
 3. Record raw HTTP/RPC exchanges into `shared/fixtures/` and replay them in tests.
-4. Confirm `stellar tollbooth …` works as a Stellar CLI plugin.
+4. Try the Stellar CLI plugin on Windows (works on Linux with stellar-cli 30.1.0).
 
 ### 2. Explorer lite (`crates/classifier`, `apps/web/app/explorer`)
 

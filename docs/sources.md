@@ -74,7 +74,7 @@ Facts read from published code, not READMEs:
 |---|---|
 | https://github.com/stellar-experimental/one-way-channel | channel lifecycle, `close`, `withdrawn` getter, commitments are cumulative |
 | https://github.com/stellar/x402-stellar | the code behind stellar.org/x402-demo (paywall at `/x402-demo`, API at `/x402-demo/api` → `/protected/<network>`) |
-| https://github.com/stellar/stellar-cli (`FULL_HELP_DOCS.md`) | `stellar plugin ls` / `stellar plugin search` exist. The rule that `stellar <name>` runs a `stellar-<name>` binary on PATH was **not** confirmed from these files. |
+| https://github.com/stellar/stellar-cli (`FULL_HELP_DOCS.md`, `cmd/soroban-cli/src/commands/plugin/default.rs` at b00c475) | `stellar plugin ls` / `stellar plugin search` exist. An unknown subcommand runs the first `stellar-<name>` (or `soroban-<name>`) found on PATH with the remaining arguments; `plugin search` lists GitHub repos with the topic `stellar-cli-plugin`. Confirmed by running stellar-cli 30.1.0 (built from crates.io) with `tollbooth-stellar` installed: `plugin ls` lists `tollbooth`, `stellar tollbooth check` works. |
 
 ## Stellar agentic-payments skill
 
