@@ -39,10 +39,11 @@ pnpm tester check https://mpp-server.stellar.buzz/chat --method POST \
 ## Getting test USDC without the captcha
 
 [Circle's faucet](https://faucet.circle.com/) needs a captcha, but the testnet DEX also sells
-Circle's test USDC for test XLM. A path payment to yourself (`pathPaymentStrictReceive`, send
-XLM, receive USDC:GBBD47IF…LFLA5, built and signed with `@stellar/stellar-sdk`) bought 1 USDC
-on 2026-12-20 (tx `fb56fac3…73b7`). That paid for the x402 demo run above. DEX liquidity on
-testnet is not guaranteed; the faucet is the fallback.
+Circle's test USDC for test XLM. `tollbooth keygen --fund` now does this for you: a path payment
+to itself (`pathPaymentStrictReceive`, send XLM, receive USDC:GBBD47IF…LFLA5, signed with
+`@stellar/stellar-sdk`), 1 USDC by default, at most 20 XLM per USDC. The same trade by hand
+(tx `fb56fac3…73b7`) paid for the x402 demo run above. DEX liquidity on testnet is not
+guaranteed; if the order book can't fill it, keygen prints the faucet link instead.
 
 ## A real payment without the demos
 
@@ -52,7 +53,7 @@ locally against **real testnet**, charging in XLM, which Friendbot provides:
 ```sh
 # from the repo root
 pnpm tester keygen --fund                     # payer; copy the printed export line
-pnpm tester keygen --fund                     # recipient; note its G... address
+pnpm tester keygen --fund --usdc 0            # recipient; note its G... address
 STELLAR_RECIPIENT=G... npx tsx packages/tester/scripts/live-mpp-charge-server.ts   # prints the URL
 TOLLBOOTH_SECRET=S... pnpm tester pay http://127.0.0.1:8788/paid --network testnet --max 0.05
 #   add --expiry-wait 330000 to include the expiry test (the server's challenges live 5 min)

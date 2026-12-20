@@ -71,8 +71,8 @@ without it.
 
 ```sh
 pnpm tester check <url> [--facilitator https://www.x402.org/facilitator]   # never pays
-pnpm tester keygen --fund          # testnet key, Friendbot XLM, USDC trustline; prints the
-                                   # Circle faucet link for test USDC
+pnpm tester keygen --fund          # testnet key: Friendbot XLM, USDC trustline, and 1 test
+                                   # USDC bought with test XLM (--usdc N for more, 0 to skip)
 TOLLBOOTH_SECRET=S... pnpm tester pay <url> --network testnet --max 0.05
 TOLLBOOTH_SECRET=S... TOLLBOOTH_COMMITMENT_SECRET=S... \
   pnpm tester pay <url> --session --vouchers 3 --max 0.05
@@ -173,7 +173,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Tester: `pay`, MPP charge | ✅ Verified live | Real payment against the `@stellar/mpp` README charge server on testnet: official signing, settlement, on-chain transfer verified, fee WARN at 100 stroops, replay and expiry rejected. Tx `a3c017bb…d5f6`. |
 | Tester: `pay`, x402 | ✅ Verified live | 2026-12-20, published `npx tollbooth-stellar pay` against Stellar's x402 demo: **100/100**. Signed with `@x402/stellar`, `/verify` on x402.org, settled by the demo in 12 s, PAYMENT-RESPONSE and on-chain transfer match, replay and expiry rejected (one 0.01 USDC charge in total). Tx [`dfc3744b…c582`](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582). Our explorer independently labels it x402. |
 | Tester: `pay --session` (MPP channel) | 🟡 Mock-tested only | N vouchers, replay, close, close amount verified on-chain. Opening a channel is out of band: the channel must already be deployed and known to the server (see below). Stellar's MPP demo uses factory channels, which `pay --session` refuses unsigned. |
-| Tester: `keygen --fund` | ✅ Verified live | Friendbot + USDC trustline via Horizon testnet. Test USDC comes from Circle's faucet (captcha, manual). |
+| Tester: `keygen --fund` | ✅ Verified live | Friendbot XLM, USDC trustline, then buys test USDC on the testnet DEX with test XLM (path payment to self, at most 20 XLM per USDC), so no captcha faucet. Falls back to printing Circle's faucet link if the order book can't fill it. 2026-12-20: a fresh key got 1 USDC for 0.45 XLM ([tx](https://stellar.expert/explorer/testnet/tx/ee043e3c47c56e976dbeeca303c13f6df4b31d4e0db2255902cb3f8cdb874cb4)). |
 | Tester: output, `--ci`, `validate` | ✅ Done | Terminal, JSON, Markdown, exit codes. |
 | Tester: scoring | ✅ Done | pass 1, warn 0.5, fail 0, skip not counted; any fail caps at 49. |
 | GitHub Action (`action.yml`) | 🟡 Mock-tested | Self-test workflow runs it against the mock server; not yet run in GitHub Actions against a live endpoint. |

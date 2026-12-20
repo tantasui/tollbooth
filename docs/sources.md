@@ -81,7 +81,7 @@ and its playbooks `x402.md` and `mpp.md` in the same folder.
 | Auth entries: `latestLedger + 12` is the suggested minimum; expired entries fail at settlement | x402.md | consistent with `timeout.sane` / expiry test |
 | x402.org facilitator: testnet only, no API key; OZ Channels needs an API key on both networks | x402.md "Facilitator options" | `--facilitator` help text, demo-targets.md |
 | Session (channel) contract is deployed out of band; the server is configured with the channel and a 64-hex commitment key | mpp.md "Session" | confirms `pay --session` design |
-| Circle's testnet USDC faucet is web-only (captcha), no API | SKILL.md step 4 | `keygen --fund` prints the link only |
+| Circle's testnet USDC faucet is web-only (captcha), no API | SKILL.md step 4 | `keygen --fund` buys test USDC on the testnet DEX instead (seen working 2026-12-20, liquidity not guaranteed) and prints the faucet link only as a fallback |
 
 ## Found live (2026-12-19, testnet)
 

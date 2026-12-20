@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { validateCheckReport, type CheckReport } from "@tollbooth/shared";
 import { runCheck } from "./check.js";
 import type { RunOptions } from "./context.js";
-import { keygen } from "./keygen.js";
+import { keygen, parseUsdcAmount } from "./keygen.js";
 import { payMppCharge, payMppSession } from "./pay/mpp.js";
 import { mppChannelPayer, mppChargePayerFromSecret, x402PayerFromSecret } from "./pay/payers.js";
 import { payX402 } from "./pay/x402.js";
@@ -22,7 +22,8 @@ Usage:
                                            Pay once on testnet and verify everything on-chain.
   tollbooth pay <url> --session --max <amount> [--vouchers N]
                                            MPP session: N vouchers, then close and verify on-chain.
-  tollbooth keygen [--fund]                New testnet key; --fund uses Friendbot + USDC trustline.
+  tollbooth keygen [--fund] [--usdc N]     New testnet key; --fund: Friendbot XLM, USDC trustline,
+                                           and N test USDC bought with test XLM (default 1; 0 skips).
   tollbooth validate <report.json>         Validate a CheckReport file.
 
 Output:
@@ -91,6 +92,7 @@ export async function main(argv: string[]): Promise<number> {
       vouchers: { type: "string" },
       "no-close": { type: "boolean" },
       fund: { type: "boolean" },
+      usdc: { type: "string" },
     },
   });
   const [cmd, target] = positionals;
@@ -101,7 +103,20 @@ export async function main(argv: string[]): Promise<number> {
 
   if (cmd === "validate") return validate(target);
   if (cmd === "keygen") {
-    const r = await keygen({ ...(v.fund ? { fund: true } : {}), ...(process.env.TOLLBOOTH_SECRET ? { secret: process.env.TOLLBOOTH_SECRET } : {}) });
+    let usdc: string | undefined;
+    if (v.usdc !== undefined) {
+      if (!v.fund) throw new UsageError("--usdc only works with --fund");
+      try {
+        usdc = parseUsdcAmount(v.usdc);
+      } catch (e) {
+        throw new UsageError((e as Error).message);
+      }
+    }
+    const r = await keygen({
+      ...(v.fund ? { fund: true } : {}),
+      ...(usdc !== undefined ? { usdc } : {}),
+      ...(process.env.TOLLBOOTH_SECRET ? { secret: process.env.TOLLBOOTH_SECRET } : {}),
+    });
     process.stdout.write(`Public key: ${r.publicKey}\n`);
     if (!process.env.TOLLBOOTH_SECRET) process.stdout.write(`Secret (testnet only, keep it out of git):\n  export TOLLBOOTH_SECRET=${r.secret}\n`);
     for (const s of r.steps) process.stdout.write(`${s.ok ? "✔" : "✖"} ${s.step}: ${s.detail}\n`);

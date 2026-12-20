@@ -8,5 +8,5 @@ export { ContractCallError, RpcChainReader, decodeEnvelope, type ChainReader, ty
 export { NETWORKS, parseNetwork, toAtomic, fromAtomic } from "./stellar/networks.js";
 export { renderTerminal, renderMarkdown } from "./report/render.js";
 export { computeScore } from "./score.js";
-export { keygen } from "./keygen.js";
+export { keygen, HorizonKeygenChain, parseUsdcAmount, type KeygenChain, type KeygenResult } from "./keygen.js";
 export type { CheckReport, Check, CheckStatus, Timings, Protocol, Network } from "@tollbooth/shared";

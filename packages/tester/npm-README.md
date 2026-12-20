@@ -17,7 +17,8 @@ tollbooth check <url> [options]            Inspect the 402 challenge. Never pays
 tollbooth pay <url> --max <amount>         Pay once on testnet and verify everything on-chain.
 tollbooth pay <url> --session --max <amount> [--vouchers N]
                                            MPP session: N vouchers, then close and verify.
-tollbooth keygen [--fund]                  New testnet key; --fund uses Friendbot + USDC trustline.
+tollbooth keygen [--fund] [--usdc N]       New testnet key; --fund: Friendbot XLM, USDC trustline,
+                                           and N test USDC bought with test XLM (default 1).
 tollbooth validate <report.json>           Validate a CheckReport file.
 ```
 
