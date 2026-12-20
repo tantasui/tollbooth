@@ -26,7 +26,22 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 - **Ecosystem teams** who want to see how much agent-payment traffic is happening on
   mainnet, and through which facilitators.
 
-## How to run
+## Quick start (npm)
+
+The tester is on npm as [`tollbooth-stellar`](https://www.npmjs.com/package/tollbooth-stellar).
+Node 22 or later, nothing to clone:
+
+```sh
+npx tollbooth-stellar check https://stellar.org/x402-demo/api/protected/testnet \
+  --facilitator https://www.x402.org/facilitator                      # never pays
+npx tollbooth-stellar check https://mpp-server.stellar.buzz/chat --method POST \
+  --header 'Content-Type: application/json' --data '{"message":"hi"}'
+npm install -g tollbooth-stellar   # installs `tollbooth`, `tollbooth-stellar`, `stellar-tollbooth`
+```
+
+Run on 2026-12-20 from the published 0.1.0, these scored 100/100 and 90/100.
+
+## How to run from source
 
 Requirements: Node 22, pnpm 10, Rust stable.
 
@@ -68,10 +83,10 @@ fail; `--fail-on-warn` too). `pnpm tester help` lists every flag. The package in
 bins, `tollbooth` and `stellar-tollbooth`; the second is meant to let `stellar tollbooth …` work
 as a Stellar CLI plugin (naming rule taken from stellar-cli's help, not yet tried).
 
-**npm package:** `tollbooth-stellar` (`npx tollbooth-stellar check <url>`). The name
-`stellar-tollbooth` belongs to an unrelated project on npm. `pnpm --filter @tollbooth/tester
-pack:npm` stages it in `packages/tester/npm/`: the private `shared` package is bundled in and the
-JSON schemas are copied alongside.
+**npm package:** published as `tollbooth-stellar` (the name `stellar-tollbooth` belongs to an
+unrelated project). To release: bump `version` in `packages/tester/package.json`, run
+`pnpm --filter @tollbooth/tester pack:npm`, then `npm publish` in `packages/tester/npm/`. The
+script bundles in the private `shared` package and copies the JSON schemas alongside.
 
 Live endpoints to try are in [docs/demo-targets.md](docs/demo-targets.md). Every check id is
 listed in [docs/checks.md](docs/checks.md).
@@ -166,7 +181,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Web `/explorer` | ✅ Real data, recorded | Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
 | Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. Run on testnet and mainnet (results above). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
-| npm package `tollbooth-stellar` | 🟡 Staged, not published | `pack:npm` builds it; the packed tarball was installed in an empty project and `check`, `validate`, the library import and its types worked. CI packs it on every push. |
+| npm package `tollbooth-stellar` | ✅ Published, 0.1.0 | `npx tollbooth-stellar` from a clean folder scored the x402 demo 100/100 and the MPP demo 90/100. Install, `validate`, the library import and its types were tested from the tarball. CI packs it on every push and fails if npm has to rewrite the manifest. |
 | CI | ✅ Done | pnpm build/typecheck/test, npm pack, cargo fmt/clippy/test. |
 
 ### Known limits
