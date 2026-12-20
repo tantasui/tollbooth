@@ -34,6 +34,14 @@ links to the evidence.
   fixture it labels correctly, so this is a measurement of a young market, not a blind
   classifier. ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
   [methodology](docs/explorer-methodology.md))
+- **On published mainnet ground truth, the classifier finds all of it.** Nirium lists its
+  mainnet x402 payments to its billing account. We read every incoming transfer to that
+  account from Horizon (44, July to December) and classified each one: **43 labelled x402**,
+  exactly Nirium's count, from 6 payers, totalling 1.43 USDC. The 44th is an escrow release
+  that Nirium itself says is not x402, and we don't label it either. All 43 were fee-bumped by
+  `GA5SXMFJ…IF3M`, which integrators call OpenZeppelin's x402 sponsor; OpenZeppelin hasn't
+  published it, so it isn't in our registry and these are medium confidence, not high.
+  ([fixtures](shared/fixtures/rpc-txs/recorded-x402-nirium-horizon-pubnet.source.md))
 - **Stellar's x402 demo doesn't settle through the public facilitator.** Our 100/100 payment
   to it, and 16 others the explorer found, were fee-bumped by one account
   (`GA6THKUY…VH7TL`) that no public page names. An agent can't tell from the chain who settled
@@ -218,8 +226,8 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Shared contract (`shared/schemas`) | ✅ Done | JSON Schemas for `CheckReport`, `ClassifiedPayment`, facilitator registry. |
 | Generated TS types | ✅ Done | `pnpm gen:types`; CI fails if stale. |
 | Rust serde structs | ✅ Done | Hand-written; tests check them against fixtures and schema enums. |
-| `shared/facilitators.json` | ✅ 5 entries | x402.org's two testnet facilitators, Stellar's x402 demo payees (testnet + mainnet), the MPP demo recipient (testnet). Each with the URL it was read from. `classifier candidates` proposes more for human review. |
-| Fixtures | ✅ Recorded + synthetic | Recorded tester reports (`check-reports/recorded-*`), 10 recorded RPC transactions (`rpc-txs/`: x402, MPP charge shape, session open/close, normal transfer, sponsored non-payment, escrow, fee-bump self-transfer) and two explorer snapshots (`explorer/`), each with a `*.source.md`. |
+| `shared/facilitators.json` | ✅ 6 entries | x402.org's two testnet facilitators, Stellar's x402 demo payees (testnet + mainnet), the MPP demo recipient (testnet), Nirium's mainnet x402 billing account. Each with the URL it was read from. `classifier candidates` proposes more for human review. |
+| Fixtures | ✅ Recorded + synthetic | Recorded tester reports (`check-reports/recorded-*`), 12 recorded transactions (`rpc-txs/`: x402 on testnet and on mainnet, MPP charge shape, session open/close, normal transfer, sponsored non-payment, escrow on testnet and a mainnet escrow release to a known x402 payee, fee-bump self-transfer) and two explorer snapshots (`explorer/`), each with a `*.source.md`. |
 | Tester: `check` (x402 + MPP) | ✅ Verified live | 402 status, header decode (official decoders), schema, scheme/intent, network, USDC contract per network, SEP-41 probe via RPC, payTo, recipient trustline, price, timeout, fee sponsorship, facilitator `/supported`. Live: x402 demo 100/100 (x402.org `/supported` included), MPP demo 90/100. |
 | Tester: `pay`, MPP charge | ✅ Verified live | Real payment against the `@stellar/mpp` README charge server on testnet: official signing, settlement, on-chain transfer verified, fee WARN at 100 stroops, replay and expiry rejected. Tx `a3c017bb…d5f6`. |
 | Tester: `pay`, x402 | ✅ Verified live | 2026-12-20, published `npx tollbooth-stellar pay` against Stellar's x402 demo: **100/100**. Signed with `@x402/stellar`, `/verify` on x402.org, settled by the demo in 12 s, PAYMENT-RESPONSE and on-chain transfer match, replay and expiry rejected (one 0.01 USDC charge in total). Tx [`dfc3744b…c582`](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582). Our explorer independently labels it x402. |

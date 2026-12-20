@@ -348,3 +348,72 @@ fn self_signed_transfer_in_someone_elses_fee_bump_is_counted_not_labelled() {
     assert_eq!(s.payer, s.source);
     assert_ne!(s.fee_source.as_deref(), Some(s.payer.as_str()));
 }
+
+// Mainnet ground truth from Horizon (no result meta, so no contract events):
+// Nirium's published x402 payments (see the fixtures' .source.md).
+
+const NIRIUM_PAYEE: &str = "GCLBBPON256CV7ATEHM5B54BOKNC7GX53MBINJ42MHVXGDMMZ3ZWKBHP";
+
+fn run_pubnet(name: &str, k: &Knowledge) -> Outcome {
+    let tx = fixture(name);
+    assert!(
+        tx.result_meta_xdr.is_none(),
+        "Horizon fixtures carry no meta"
+    );
+    let facts = decode(&tx, Network::Pubnet).expect("decodes");
+    classify(&facts, k, &NoLookup)
+}
+
+fn knowledge_without_pubnet(id: &str) -> Knowledge {
+    let mut reg: serde_json::Value = serde_json::from_str(BUILTIN).expect("builtin registry");
+    let list = reg["networks"]["stellar:pubnet"]
+        .as_array_mut()
+        .expect("pubnet list");
+    let before = list.len();
+    list.retain(|e| e["id"] != id);
+    assert_eq!(list.len() + 1, before, "{id} is in the built-in registry");
+    Knowledge {
+        registry: Registry::from_json(&reg.to_string()).expect("registry"),
+        channel_wasm: builtin_channel_wasm(),
+    }
+}
+
+#[test]
+fn mainnet_x402_to_a_registered_payee_is_labelled_without_meta() {
+    let o = run_pubnet("recorded-x402-nirium-horizon-pubnet", &knowledge());
+    let p = payment(&o);
+    well_formed(p);
+    assert_eq!(p.kind, PaymentKind::X402);
+    assert_eq!(p.confidence, Confidence::Medium);
+    assert_eq!(p.network, Network::Pubnet);
+    assert_eq!(p.payee, NIRIUM_PAYEE);
+    assert_eq!(p.amount, "500000"); // 0.05 USDC
+    assert!(p.payer.starts_with("GA7KZG5E") && p.payer.ends_with("AWKR"));
+    assert_ne!(p.submitter, p.payer);
+    assert!(p.reasons.iter().any(|r| r.contains("Nirium")));
+}
+
+#[test]
+fn mainnet_x402_to_an_unregistered_payee_is_only_counted() {
+    let k = knowledge_without_pubnet("nirium-billing-pubnet");
+    let o = run_pubnet("recorded-x402-nirium-horizon-pubnet", &k);
+    assert!(o.payment.is_none(), "must not label: {:?}", o.payment);
+    let s = o.sponsored.expect("counted as a sponsored transfer");
+    assert_eq!(s.payee, NIRIUM_PAYEE);
+    assert_ne!(s.fee_source.as_deref(), Some(s.payer.as_str()));
+}
+
+#[test]
+fn escrow_release_to_a_known_x402_payee_is_not_a_payment() {
+    let o = run_pubnet(
+        "recorded-escrow-release-to-x402-payee-horizon-pubnet",
+        &knowledge(),
+    );
+    assert_eq!(
+        o,
+        Outcome {
+            payment: None,
+            sponsored: None
+        }
+    );
+}

@@ -71,7 +71,9 @@ False positives (we label something that is not x402 / MPP):
   sample most of these transfers come from contract wallets; we cannot tell whether they
   are MPP. Hence medium.
 - **Known payees receive other money.** A payment to an x402 demo's payTo is probably an
-  x402 payment, but anyone can send USDC to that address.
+  x402 payment, but anyone can send USDC to that address. A payee match alone is not enough:
+  the transfer must also be sponsored. Nirium's escrow release to its own billing account
+  (a `release_milestone_funds` call) is a recorded fixture that stays unlabelled.
 - **Interface-matched channel builds.** Any contract compiled from the same source, or
   one with the same function names, matches.
 
@@ -80,7 +82,12 @@ False negatives (real payments we miss):
 - **Unsponsored MPP charge** (pull mode without fee sponsorship, and push mode): the
   client submits its own transfer. On chain it is a plain transfer. We cannot see it.
 - **x402 through a facilitator we don't know** and to a payee we don't know: counted as a
-  sponsored transfer, not labelled.
+  sponsored transfer, not labelled. Mainnet example: all 43 of Nirium's published x402
+  payments were fee-bumped by `GA5SXMFJ…IF3M`, which integrators (not OpenZeppelin) name as
+  OpenZeppelin's hosted facilitator's sponsor
+  ([OZ #47](https://github.com/OpenZeppelin/relayer-plugin-x402-facilitator/issues/47)). Its
+  `/supported` needs an API key, so it is not registered. Without Nirium's payee entry these
+  43 would be counted, not labelled; with it they are x402 medium. A test covers both.
 - **Multi-operation transactions**, batched settlements, or payments through router
   contracts: we only look at single-operation `transfer` calls.
 - **MPP session vouchers** are off chain by design; only the open and close (and

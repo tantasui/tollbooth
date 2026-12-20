@@ -12,6 +12,16 @@
         "verified": true,
         "addedAt": "2026-12-20",
         "notes": "payTo in the PAYMENT-REQUIRED header of this route (stellar:pubnet, USDC CCW67\u2026MI75, 100000 = 0.01 USDC). The demo is linked from https://developers.stellar.org/docs/build/agentic-payments/x402 ."
+      },
+      {
+        "id": "nirium-billing-pubnet",
+        "name": "Nirium (nirium.xyz), mainnet x402 billing account",
+        "role": "x402-payee",
+        "address": "GCLBBPON256CV7ATEHM5B54BOKNC7GX53MBINJ42MHVXGDMMZ3ZWKBHP",
+        "source": "https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md",
+        "verified": true,
+        "addedAt": "2026-12-20",
+        "notes": "Named by its operator as the billing account its mainnet x402 endpoints are paid to (EVIDENCE.md section 1, and the README's Networks table). It also received one non-x402 escrow release (tx 0c533088\u2026), which the classifier does not label because it is not a sponsored transfer."
       }
     ],
     "stellar:testnet": [
