@@ -4,6 +4,7 @@
 //! ([`registry`]) exist so far. Classification itself is not implemented yet.
 
 pub mod contract;
+pub mod decode;
 pub mod registry;
 
 pub use contract::*;
