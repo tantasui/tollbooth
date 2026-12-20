@@ -9,3 +9,4 @@ export { NETWORKS, parseNetwork, toAtomic, fromAtomic } from "./stellar/networks
 export { renderTerminal, renderMarkdown } from "./report/render.js";
 export { computeScore } from "./score.js";
 export { keygen } from "./keygen.js";
+export type { CheckReport, Check, CheckStatus, Timings, Protocol, Network } from "@tollbooth/shared";

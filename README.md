@@ -68,6 +68,11 @@ fail; `--fail-on-warn` too). `pnpm tester help` lists every flag. The package in
 bins, `tollbooth` and `stellar-tollbooth`; the second is meant to let `stellar tollbooth …` work
 as a Stellar CLI plugin (naming rule taken from stellar-cli's help, not yet tried).
 
+**npm package:** `tollbooth-stellar` (`npx tollbooth-stellar check <url>`). The name
+`stellar-tollbooth` belongs to an unrelated project on npm. `pnpm --filter @tollbooth/tester
+pack:npm` stages it in `packages/tester/npm/`: the private `shared` package is bundled in and the
+JSON schemas are copied alongside.
+
 Live endpoints to try are in [docs/demo-targets.md](docs/demo-targets.md). Every check id is
 listed in [docs/checks.md](docs/checks.md).
 
@@ -161,7 +166,8 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Web `/explorer` | ✅ Real data, recorded | Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
 | Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. Run on testnet and mainnet (results above). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
-| CI | ✅ Done | pnpm build/typecheck/test, cargo fmt/clippy/test. |
+| npm package `tollbooth-stellar` | 🟡 Staged, not published | `pack:npm` builds it; the packed tarball was installed in an empty project and `check`, `validate`, the library import and its types worked. CI packs it on every push. |
+| CI | ✅ Done | pnpm build/typecheck/test, npm pack, cargo fmt/clippy/test. |
 
 ### Known limits
 

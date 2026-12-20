@@ -12,7 +12,8 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "tsx src/cli.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "pack:npm": "tsc -p tsconfig.json && node scripts/pack-npm.mjs"
   },
   "dependencies": {
     "@stellar/mpp": "0.7.1",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "esbuild": "0.28.2",
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",
     "vitest": "^4.1.12"
