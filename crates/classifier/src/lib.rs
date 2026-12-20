@@ -9,6 +9,7 @@ pub mod cli;
 pub mod contract;
 pub mod decode;
 pub mod fingerprint;
+pub mod horizon;
 pub mod ingest;
 pub mod mcp;
 pub mod registry;

@@ -26,9 +26,9 @@ Usage:
       review. Nothing is written to facilitators.json.
   tollbooth-classify export --network pubnet|testnet [--db explorer.sqlite] [--limit 500]
       Print a JSON snapshot (stats + payments) for the web page.
-  tollbooth-classify classify-tx --network pubnet|testnet [--rpc <url>] <txhash>...
+  tollbooth-classify classify-tx --network pubnet|testnet [--rpc <url>] [--horizon | --horizon-url <url>] <txhash>...
       Fetch and classify single transactions; prints JSON.
-  tollbooth-classify fetch-tx --network pubnet|testnet [--rpc <url>] <txhash>
+  tollbooth-classify fetch-tx --network pubnet|testnet [--rpc <url>] [--horizon | --horizon-url <url>] <txhash>
       Print the raw RPC transaction (for recording fixtures).
   tollbooth-classify validate <file.json>
       Check that a file holds a ClassifiedPayment or an array of them.

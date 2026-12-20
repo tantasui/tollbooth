@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use crate::api::{parse_network, route};
 use crate::contract::Network;
-use crate::decode::{decode, rfc3339};
+use crate::decode::{decode, rfc3339, RpcTx};
 use crate::fingerprint::{builtin_channel_wasm, classify, ChannelWasm, Knowledge};
 use crate::ingest::{default_tokens, ingest as run_ingest, IngestOpts, Mode};
 use crate::registry::{Registry, BUILTIN};
@@ -18,7 +18,7 @@ pub struct Args {
     pub positional: Vec<String>,
 }
 
-const BOOL_FLAGS: &[&str] = &["hubble", "no-channels"];
+const BOOL_FLAGS: &[&str] = &["hubble", "no-channels", "horizon"];
 
 impl Args {
     pub fn parse(raw: &[String]) -> Result<Self, String> {
@@ -133,14 +133,32 @@ fn print_json(v: &impl serde::Serialize) -> Result<(), String> {
     Ok(())
 }
 
+/// One transaction from RPC, or from Horizon with --horizon / --horizon-url (for ones past RPC
+/// retention; Horizon gives no meta, so no events).
+fn uses_horizon(a: &Args) -> bool {
+    a.get("horizon-url").is_some() || a.get("horizon").is_some()
+}
+
+fn get_tx(a: &Args, n: Network, rpc: &HttpRpc, hash: &str) -> Result<Option<RpcTx>, String> {
+    let horizon = a
+        .get("horizon-url")
+        .or_else(|| a.get("horizon").map(|_| crate::horizon::default_horizon(n)));
+    match horizon {
+        Some(url) => crate::horizon::get_transaction(url, hash),
+        None => rpc.get_transaction(hash),
+    }
+    .map_err(|e| e.to_string())
+}
+
 pub fn fetch_tx(a: &Args) -> Result<(), String> {
     let n = a.network()?;
     let rpc = rpc_for(a, n)?;
     let hash = a.positional.first().ok_or("give a transaction hash")?;
-    let tx = rpc
-        .get_transaction(hash)
-        .map_err(|e| e.to_string())?
-        .ok_or("not found (outside this RPC's retention?)")?;
+    let tx = get_tx(a, n, &rpc, hash)?.ok_or(if uses_horizon(a) {
+        "not found on Horizon (wrong network?)"
+    } else {
+        "not found (outside this RPC's retention? try --horizon)"
+    })?;
     print_json(&tx)
 }
 
@@ -151,7 +169,7 @@ pub fn classify_tx(a: &Args) -> Result<(), String> {
     let lookup = RpcWasmLookup { rpc: &rpc };
     let mut out = Vec::new();
     for hash in &a.positional {
-        let Some(tx) = rpc.get_transaction(hash).map_err(|e| e.to_string())? else {
+        let Some(tx) = get_tx(a, n, &rpc, hash)? else {
             out.push(serde_json::json!({"txHash": hash, "error": "not found"}));
             continue;
         };

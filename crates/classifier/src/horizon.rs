@@ -1,0 +1,132 @@
+//! Read single transactions from Horizon, for ones older than Stellar RPC's ~7-day retention.
+//!
+//! Horizon returns the envelope and result XDR but, on SDF's public instances, no
+//! `result_meta_xdr`, so there are no contract events: the classifier then decides from the
+//! invocation and its auth entries alone and says so in its reasons.
+
+use serde_json::Value;
+
+use crate::contract::Network;
+use crate::decode::RpcTx;
+use crate::rpc::{http_agent, RpcError};
+
+/// SDF's public Horizon for each network. Override with --horizon-url.
+pub fn default_horizon(n: Network) -> &'static str {
+    match n {
+        Network::Pubnet => "https://horizon.stellar.org",
+        Network::Testnet => "https://horizon-testnet.stellar.org",
+    }
+}
+
+/// `GET /transactions/<hash>`; `None` if Horizon has no such transaction.
+pub fn get_transaction(base: &str, hash: &str) -> Result<Option<RpcTx>, RpcError> {
+    let url = format!("{}/transactions/{hash}", base.trim_end_matches('/'));
+    let resp = http_agent()?
+        .get(&url)
+        .call()
+        .map_err(|e| RpcError(format!("horizon: {e}")))?;
+    let status = resp.status().as_u16();
+    if status == 404 {
+        return Ok(None);
+    }
+    let v: Value = resp
+        .into_body()
+        .read_json()
+        .map_err(|e| RpcError(format!("horizon: HTTP {status}, bad JSON: {e}")))?;
+    if status != 200 {
+        return Err(RpcError(format!("horizon: HTTP {status}: {v}")));
+    }
+    from_horizon(&v).map(Some)
+}
+
+/// Reshapes a Horizon transaction record into the `getTransactions` item form.
+pub fn from_horizon(v: &Value) -> Result<RpcTx, RpcError> {
+    let s = |k: &str| v.get(k).and_then(Value::as_str).map(str::to_owned);
+    let hash = s("hash").ok_or_else(|| RpcError("horizon: no hash".into()))?;
+    let ledger = v
+        .get("ledger")
+        .and_then(Value::as_u64)
+        .ok_or_else(|| RpcError("horizon: no ledger".into()))?;
+    let successful = v
+        .get("successful")
+        .and_then(Value::as_bool)
+        .ok_or_else(|| RpcError("horizon: no successful flag".into()))?;
+    let created_at = s("created_at")
+        .and_then(|t| unix_from_rfc3339(&t))
+        .map(|secs| Value::String(secs.to_string()));
+    let tx = serde_json::json!({
+        "status": if successful { "SUCCESS" } else { "FAILED" },
+        "txHash": hash,
+        "ledger": ledger,
+        "createdAt": created_at,
+        "envelopeXdr": s("envelope_xdr"),
+        "resultXdr": s("result_xdr"),
+        "resultMetaXdr": s("result_meta_xdr"),
+    });
+    serde_json::from_value(tx).map_err(|e| RpcError(format!("horizon: {e}")))
+}
+
+/// "YYYY-MM-DDTHH:MM:SSZ" → unix seconds (Horizon's `created_at` format).
+pub fn unix_from_rfc3339(t: &str) -> Option<i64> {
+    let b = t.as_bytes();
+    if b.len() != 20 || b[4] != b'-' || b[7] != b'-' || b[10] != b'T' || b[19] != b'Z' {
+        return None;
+    }
+    let n = |r: std::ops::Range<usize>| t.get(r)?.parse::<i64>().ok();
+    let (y, m, d) = (n(0..4)?, n(5..7)?, n(8..10)?);
+    let (hh, mm, ss) = (n(11..13)?, n(14..16)?, n(17..19)?);
+    // Days from civil (Howard Hinnant), the inverse of decode::rfc3339.
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    let days = era * 146_097 + doe - 719_468;
+    Some(days * 86_400 + hh * 3600 + mm * 60 + ss)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::decode::rfc3339;
+
+    #[test]
+    fn rfc3339_round_trips() {
+        for secs in [0, 951_782_400, 1_795_029_163, 4_102_444_799] {
+            assert_eq!(unix_from_rfc3339(&rfc3339(secs)), Some(secs), "{secs}");
+        }
+        assert_eq!(
+            unix_from_rfc3339("2026-11-18T19:12:43Z"),
+            Some(1_795_029_163)
+        );
+        for bad in [
+            "",
+            "2026-11-18 13:52:43Z",
+            "2026-11-18T13:52:43",
+            "2026-11-18T13:52:43.5Z",
+        ] {
+            assert_eq!(unix_from_rfc3339(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn reshapes_a_horizon_record() {
+        let rec = serde_json::json!({
+            "hash": "ab".repeat(32),
+            "ledger": 65548624,
+            "successful": false,
+            "created_at": "2026-11-18T19:12:43Z",
+            "envelope_xdr": "AAAA",
+            "result_xdr": "BBBB",
+            "fee_charged": "100"
+        });
+        let tx = from_horizon(&rec).expect("reshapes");
+        let v = serde_json::to_value(&tx).expect("serializes");
+        assert_eq!(v["status"], "FAILED");
+        assert_eq!(v["ledger"], 65548624);
+        assert_eq!(v["createdAt"], "1795029163");
+        assert_eq!(v["envelopeXdr"], "AAAA");
+        assert!(tx.result_meta_xdr.is_none());
+        assert!(from_horizon(&serde_json::json!({"ledger": 1, "successful": true})).is_err());
+    }
+}

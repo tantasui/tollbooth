@@ -93,31 +93,37 @@ pub struct HttpRpc {
     agent: ureq::Agent,
 }
 
+/// HTTP client shared by RPC and Horizon. Honours HTTPS_PROXY and, if set, SSL_CERT_FILE (as a
+/// replacement root store, the way OpenSSL does).
+pub fn http_agent() -> Result<ureq::Agent, RpcError> {
+    let mut cfg = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(120)))
+        .http_status_as_error(false)
+        .proxy(ureq::Proxy::try_from_env());
+    if let Ok(path) = std::env::var("SSL_CERT_FILE") {
+        let pem =
+            std::fs::read(&path).map_err(|e| RpcError(format!("SSL_CERT_FILE {path}: {e}")))?;
+        let certs: Vec<_> = ureq::tls::parse_pem(&pem)
+            .filter_map(|i| match i {
+                Ok(ureq::tls::PemItem::Certificate(c)) => Some(c),
+                _ => None,
+            })
+            .collect();
+        if !certs.is_empty() {
+            let tls = ureq::tls::TlsConfig::builder()
+                .root_certs(ureq::tls::RootCerts::Specific(std::sync::Arc::new(certs)))
+                .build();
+            cfg = cfg.tls_config(tls);
+        }
+    }
+    Ok(cfg.build().new_agent())
+}
+
 impl HttpRpc {
     pub fn new(url: &str) -> Result<Self, RpcError> {
-        let mut cfg = ureq::Agent::config_builder()
-            .timeout_global(Some(Duration::from_secs(120)))
-            .http_status_as_error(false)
-            .proxy(ureq::Proxy::try_from_env());
-        if let Ok(path) = std::env::var("SSL_CERT_FILE") {
-            let pem =
-                std::fs::read(&path).map_err(|e| RpcError(format!("SSL_CERT_FILE {path}: {e}")))?;
-            let certs: Vec<_> = ureq::tls::parse_pem(&pem)
-                .filter_map(|i| match i {
-                    Ok(ureq::tls::PemItem::Certificate(c)) => Some(c),
-                    _ => None,
-                })
-                .collect();
-            if !certs.is_empty() {
-                let tls = ureq::tls::TlsConfig::builder()
-                    .root_certs(ureq::tls::RootCerts::Specific(std::sync::Arc::new(certs)))
-                    .build();
-                cfg = cfg.tls_config(tls);
-            }
-        }
         Ok(Self {
             url: url.to_owned(),
-            agent: cfg.build().new_agent(),
+            agent: http_agent()?,
         })
     }
 

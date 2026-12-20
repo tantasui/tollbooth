@@ -136,6 +136,7 @@ and its playbooks `x402.md` and `mpp.md` in the same folder.
 | https://stellar.org/x402-demo/api/protected/mainnet and `/testnet` | payTo in the `PAYMENT-REQUIRED` header → `facilitators.json` `x402-payee` entries |
 | `POST https://mpp-server.stellar.buzz/chat` | 402 `request.recipient` → `mpp-service` entry; `channelFactory` CDT3…NJ44 |
 | [stellar-experimental/one-way-channel](https://github.com/stellar-experimental/one-way-channel) @ `25dea1b` | channel functions (`__constructor`, `top_up`, `settle`, `close`, `close_start`, `refund`, getters), events `open`/`close`/`withdraw`/`refund`; `close` requires the recipient's auth, pays out, then refunds the funder; the factory's `open` deploys a channel and has a `wasm_hash()` getter |
+| [Horizon `GET /transactions/{hash}`](https://developers.stellar.org/docs/data/apis/horizon/api-reference/retrieve-a-transaction) | `envelope_xdr`, `result_xdr`, `successful`, `ledger`, `created_at`; checked on horizon.stellar.org 2026-12-20: no `result_meta_xdr` in the response, and it serves transactions older than RPC retention |
 | [`stellar-xdr` 30.0.0](https://crates.io/crates/stellar-xdr) | XDR decoding (protocol 30, mainnet's version on 2026-12-20 per `getNetwork`) |
 
 How the channel wasm hashes were found (never guessed):

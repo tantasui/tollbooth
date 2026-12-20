@@ -89,7 +89,10 @@ False negatives (real payments we miss):
 - **History.** Stellar RPC keeps about 7 days (120 960 ledgers by default). Older payments
   need SDF's Hubble dataset (BigQuery), which is not wired in. Mainnet has 200+
   transactions per ledger, so the full scan covers only short windows; the events mode
-  covers the whole RPC window but only for payees we already know.
+  covers the whole RPC window but only for payees we already know. Single older
+  transactions can be read from Horizon (`classify-tx --horizon`), but SDF's Horizon
+  serves no result meta, so there are no events to confirm the transfer: the label rests
+  on the invocation and its auth entries, and the reasons say so.
 
 ## Candidates
 
