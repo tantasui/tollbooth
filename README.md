@@ -43,7 +43,10 @@ links to the evidence.
 - **x402 and MPP don't share an SDK today.** `@x402/stellar` needs `@stellar/stellar-sdk` 17;
   `@stellar/mpp` 0.7.1 breaks on 17 (release requested in
   [#108](https://github.com/stellar/stellar-mpp-sdk/issues/108)); and SDK 15 can't parse current
-  testnet ledger headers. Tollbooth runs both SDKs side by side to test both protocols.
+  testnet ledger headers. It already blocks other projects: Nirium's SDK can't ship its MPP
+  client until a release ([nirium#349](https://github.com/nirium-protocol/nirium/issues/349),
+  [nirium#533](https://github.com/nirium-protocol/nirium/pull/533)). Tollbooth runs both SDKs
+  side by side to test both protocols.
 - **Minimum-fee bids are the default.** Stock `@stellar/mpp` bids 100 stroops, the network
   minimum, which Stellar's own guide names as a cause of mainnet settlement timeouts under surge
   pricing. `pay` warns on it (`onchain.fee`), and did on our live MPP payment.

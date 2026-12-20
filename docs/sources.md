@@ -99,6 +99,11 @@ and its playbooks `x402.md` and `mpp.md` in the same folder.
   payment today, but not on SDK 17 (it calls `toEnvelope().v1()`), so it stays on 15. Known
   upstream: fixed on `main`, release requested in
   [stellar-mpp-sdk#108](https://github.com/stellar/stellar-mpp-sdk/issues/108) (open).
+  Downstream impact (read 2026-12-20): Nirium's `initMpp()` can't complete a paid MPP charge
+  on npm 0.7.1 + SDK 17 ([nirium#349](https://github.com/nirium-protocol/nirium/issues/349));
+  draft [nirium#533](https://github.com/nirium-protocol/nirium/pull/533) traces it to the same
+  `toEnvelope().v1()` call, settles on testnet with `@stellar/mpp` built from `main`, and is
+  blocked on #108.
 - `@stellar/mpp` clients bound the transaction by the challenge's `expires` when present, not
   by the `timeout` option (`dist/charge/client/Charge.js`: `setTimebounds(0, expiresTimestamp)`).
 - Stellar's hosted MPP demo (`mpp-server.stellar.buzz/chat`, found in the mpp.stellar.buzz
