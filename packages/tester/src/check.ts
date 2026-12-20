@@ -127,7 +127,7 @@ export async function badPaymentTest(c: Checks, url: string, opts: RunOptions, f
   const reason = await rejectionReason(r);
   if (r.status >= 500) c.fail(id, title, `A malformed payment got HTTP ${r.status}${reasonSuffix(reason)}. It should be refused with 402 and a reason, not crash.`);
   else if (reason && looksLikeInternalError(reason))
-    c.warn(id, title, `Refused with HTTP ${r.status}, but the reason leaks an internal error: ${reason}. See x402-foundation/x402#3171.`);
+    c.warn(id, title, `Refused with HTTP ${r.status}, but the reason leaks an internal error: "${reason}". See x402-foundation/x402#3171.`);
   else if (r.status === 402) c.pass(id, title, `Refused with HTTP 402${reasonSuffix(reason)}.`);
   else c.warn(id, title, `Refused with HTTP ${r.status}${reasonSuffix(reason)}; x402 servers answer an invalid payment with 402.`);
 }

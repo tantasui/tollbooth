@@ -25,6 +25,8 @@ describe("looksLikeInternalError", () => {
   it.each([
     "TypeError: Cannot read properties of undefined (reading 'scheme')",
     "Error: boom\n    at handler (/app/server.js:10:5)",
+    // Seen live on 2026-12-20 (see docs/sources.md):
+    "Cannot destructure property 'extra' of 'accepted' as it is undefined.",
     "thread 'main' panicked at src/main.rs:1:1",
     "Traceback (most recent call last): ...",
   ])("flags %s", (s) => expect(looksLikeInternalError(s)).toBe(true));

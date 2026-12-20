@@ -21,10 +21,27 @@
       "url": "https://mpp-server.stellar.buzz/chat",
       "network": "testnet",
       "method": "POST",
-      "headers": { "Content-Type": "application/json" },
+      "headers": {
+        "Content-Type": "application/json"
+      },
       "data": "{\"message\":\"hi\"}",
       "minScore": 80,
       "source": "https://developers.stellar.org/docs/build/agentic-payments/mpp"
+    },
+    {
+      "name": "Nirium x402 API (testnet)",
+      "url": "https://nirium-agent.fly.dev/api/v1/premium/market",
+      "network": "testnet",
+      "minScore": 90,
+      "source": "https://github.com/nirium-protocol/nirium/blob/main/packages/sdk/README.md"
+    },
+    {
+      "name": "Nirium x402 API (mainnet)",
+      "url": "https://nirium-agent-mainnet.fly.dev/api/v1/premium/market",
+      "network": "pubnet",
+      "rpcUrl": "https://rpc.lightsail.network",
+      "minScore": 90,
+      "source": "https://github.com/nirium-protocol/nirium/blob/main/packages/sdk/README.md"
     },
     {
       "name": "Stellar x402 demo, real payment (testnet)",

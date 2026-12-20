@@ -38,7 +38,7 @@ export const reasonSuffix = (r: string | undefined) => (r ? ` (server: ${r})` : 
 
 /** Text that suggests an internal error leaked to the client (x402-foundation/x402#3171). */
 export function looksLikeInternalError(s: string): boolean {
-  return /\b(TypeError|ReferenceError|SyntaxError|RangeError)\b|Cannot read propert|is not a function|undefined is not|\n\s+at \S+ \(|Traceback \(most recent call last\)|panicked at/.test(s);
+  return /\b(TypeError|ReferenceError|SyntaxError|RangeError)\b|Cannot (?:read|destructure|set) propert|is not a function|undefined is not|\n\s+at \S+ \(|Traceback \(most recent call last\)|panicked at/.test(s);
 }
 
 const clip = (s: string) => (s.length > 300 ? `${s.slice(0, 300)}…` : s).replace(/\s+/g, " ").trim();

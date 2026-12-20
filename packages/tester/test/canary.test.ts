@@ -34,7 +34,7 @@ describe("canary config", () => {
     const raw = JSON.parse(readFileSync(new URL("../../../.github/canary.json", import.meta.url), "utf8"));
     const c = parseCanaryConfig(raw);
     expect(c.endpoints.length).toBeGreaterThan(0);
-    expect(c.endpoints.every((e) => e.source?.startsWith("https://developers.stellar.org/"))).toBe(true);
+    expect(c.endpoints.every((e) => e.source?.startsWith("https://"))).toBe(true);
   });
   it("lists every problem", () => {
     expect(() =>

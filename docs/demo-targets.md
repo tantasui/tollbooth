@@ -84,3 +84,13 @@ Fault names are listed in `packages/tester/test/fixtures/mock-x402-server.ts` an
 - **Facilitators** (x402.org, OpenZeppelin Channels, Vellar, Rail402) are not paid endpoints.
   Use them with `--facilitator` for the `/supported` check.
 - No third-party paid APIs: the docs name no public Stellar x402/MPP API besides the two demos.
+
+## Third-party endpoints
+
+Not named in Stellar's docs, so not demo targets by the rule above; listed with the page that
+names them. The canary checks them (`check` only, never pays).
+
+| Target | Named in | Last checked |
+|---|---|---|
+| `GET https://nirium-agent.fly.dev/api/v1/premium/market` (Nirium, testnet, 0.05 USDC) | [nirium SDK README](https://github.com/nirium-protocol/nirium/blob/main/packages/sdk/README.md) | 2026-12-20: `check` **97/100**, one warn: a malformed payment is refused with a raw JavaScript error ([report](../shared/fixtures/check-reports/recorded-x402-nirium-testnet-check.json)) |
+| `GET https://nirium-agent-mainnet.fly.dev/api/v1/premium/market` (Nirium, mainnet, 0.05 USDC) | same | 2026-12-20: `check` **97/100**, same warn |

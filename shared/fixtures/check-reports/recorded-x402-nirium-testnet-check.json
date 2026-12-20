@@ -1,0 +1,133 @@
+{
+  "url": "https://nirium-agent.fly.dev/api/v1/premium/market",
+  "protocol": "x402",
+  "network": "stellar:testnet",
+  "checkedAt": "2026-12-20T20:13:49.029Z",
+  "checks": [
+    {
+      "id": "http.reachable",
+      "title": "Endpoint is reachable",
+      "status": "pass",
+      "detail": "GET https://nirium-agent.fly.dev/api/v1/premium/market answered HTTP 402 in 166 ms."
+    },
+    {
+      "id": "challenge.status-402",
+      "title": "Unpaid request returns 402",
+      "status": "pass",
+      "detail": "HTTP 402 Payment Required."
+    },
+    {
+      "id": "protocol.detected",
+      "title": "Payment protocol detected",
+      "status": "pass",
+      "detail": "x402 (PAYMENT-REQUIRED header)."
+    },
+    {
+      "id": "x402.header.decode",
+      "title": "PAYMENT-REQUIRED header decodes",
+      "status": "pass",
+      "detail": "Header is base64-encoded JSON."
+    },
+    {
+      "id": "x402.version",
+      "title": "x402Version is 2",
+      "status": "pass",
+      "detail": "x402Version: 2."
+    },
+    {
+      "id": "x402.schema",
+      "title": "Required fields present",
+      "status": "pass",
+      "detail": "PaymentRequired matches the x402 v2 schema (@x402/core)."
+    },
+    {
+      "id": "x402.resource",
+      "title": "resource.url names the endpoint",
+      "status": "pass",
+      "detail": "https://nirium-agent.fly.dev/api/v1/premium/market"
+    },
+    {
+      "id": "x402.accepts",
+      "title": "accepts[] offers a Stellar option",
+      "status": "pass",
+      "detail": "1 of 1 options on Stellar; checking exact on stellar:testnet."
+    },
+    {
+      "id": "x402.scheme",
+      "title": "Scheme is supported",
+      "status": "pass",
+      "detail": "scheme: exact (the only scheme defined for Stellar)."
+    },
+    {
+      "id": "network.id",
+      "title": "Network id is valid",
+      "status": "pass",
+      "detail": "stellar:testnet (CAIP-2)."
+    },
+    {
+      "id": "asset.strkey",
+      "title": "Asset is a contract address",
+      "status": "pass",
+      "detail": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA is a valid contract strkey."
+    },
+    {
+      "id": "asset.usdc",
+      "title": "Asset is the network's USDC",
+      "status": "pass",
+      "detail": "USDC contract for stellar:testnet."
+    },
+    {
+      "id": "asset.sep41",
+      "title": "Asset implements SEP-41",
+      "status": "pass",
+      "detail": "decimals()=7, symbol()=USDC, name()=USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 read on-chain."
+    },
+    {
+      "id": "payto.valid",
+      "title": "Recipient address is valid",
+      "status": "pass",
+      "detail": "GC4Q5TWWXI7IHN6DYCBEKCOWJWCKY4JE2NLKLU5SE3YL44IUUFPKUOPC is a valid account address."
+    },
+    {
+      "id": "payto.trustline",
+      "title": "Recipient can receive the asset",
+      "status": "pass",
+      "detail": "GC4Q5TWWXI7IHN6DYCBEKCOWJWCKY4JE2NLKLU5SE3YL44IUUFPKUOPC holds a USDC trustline (balance() answered)."
+    },
+    {
+      "id": "price.sane",
+      "title": "Price is sane",
+      "status": "pass",
+      "detail": "0.05 USDC per request (500000 atomic)."
+    },
+    {
+      "id": "timeout.sane",
+      "title": "Timeout is sane",
+      "status": "pass",
+      "detail": "300s (≈60 ledgers)."
+    },
+    {
+      "id": "x402.fees-sponsored",
+      "title": "Fees are sponsored",
+      "status": "pass",
+      "detail": "extra.areFeesSponsored: true."
+    },
+    {
+      "id": "facilitator.supported",
+      "title": "Facilitator supports this network and scheme",
+      "status": "skip",
+      "detail": "Skipped: the 402 response does not name its facilitator. Pass --facilitator <url> (e.g. https://www.x402.org/facilitator or https://channels.openzeppelin.com/x402/testnet)."
+    },
+    {
+      "id": "x402.bad-payment",
+      "title": "Malformed payment is refused cleanly",
+      "status": "warn",
+      "detail": "Refused with HTTP 402, but the reason leaks an internal error: \"Cannot destructure property 'extra' of 'accepted' as it is undefined.\". See x402-foundation/x402#3171."
+    }
+  ],
+  "timings": {
+    "challengeMs": 166,
+    "totalMs": 612
+  },
+  "score": 97
+}

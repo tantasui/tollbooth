@@ -98,7 +98,7 @@ from outside:
 
 | Bug | Upstream | Tollbooth check |
 |---|---|---|
-| A payload without `accepted` made `@x402/core` answer with a raw `TypeError` | [x402#3171](https://github.com/x402-foundation/x402/issues/3171), fixed by [#3180](https://github.com/x402-foundation/x402/pull/3180) | `x402.bad-payment` (sends exactly that payload; never pays) |
+| A payload without `accepted` made `@x402/core` answer with a raw `TypeError` | [x402#3171](https://github.com/x402-foundation/x402/issues/3171), fixed by [#3180](https://github.com/x402-foundation/x402/pull/3180) | `x402.bad-payment` (sends exactly that payload; never pays). Fixed in `@x402/core` 2.23.0; on 2026-12-20 Nirium's own testnet and mainnet APIs still answered with the raw error |
 | A rejected payment (402, body `{}`) settled anyway ~30 s later | [x402#3148](https://github.com/x402-foundation/x402/issues/3148), open | not yet: needs watching the payer's balance after a refusal |
 | OpenZeppelin's hosted facilitator stopped settling on mainnet for about a month (stale RPC URL) | [OZ relayer-plugin-x402-facilitator#47](https://github.com/OpenZeppelin/relayer-plugin-x402-facilitator/issues/47), closed | the canary's daily `pay` (a 402 challenge alone does not show it) |
 | A settle-time amount override was not checked against the agreed amount | [x402#3338](https://github.com/x402-foundation/x402/pull/3338), merged | `onchain.transfer` compares the on-chain amount with the requirements |

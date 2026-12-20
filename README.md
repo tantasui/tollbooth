@@ -50,6 +50,14 @@ links to the evidence.
   its payment. ([tx](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582))
   On mainnet, all 79 payments (the demo's and Nirium's) were fee-bumped by a different single
   account, `GA5SXMFJ…IF3M`: one sponsor carries all the mainnet x402 traffic we can see.
+- **A fixed x402 bug is still live in production.** `check` now sends a malformed payment
+  (nothing signed). Stellar's demos refuse it cleanly. Nirium's x402 API, on testnet and
+  mainnet, refuses it too but answers with a raw JavaScript error ("Cannot destructure property
+  'extra' of 'accepted'…"): the bug Nirium itself reported upstream
+  ([x402#3171](https://github.com/x402-foundation/x402/issues/3171)), fixed in `@x402/core`
+  2.23.0 in August. Harmless here (no money moves), but it shows why you test the deployed
+  endpoint rather than the changelog.
+  ([report](shared/fixtures/check-reports/recorded-x402-nirium-testnet-check.source.md))
 - **The `@stellar/mpp` you install from npm ships invalid mainnet token ids.** In 0.7.1, still
   the latest, `USDC_SAC_MAINNET` is missing its last two characters and `XLM_SAC_MAINNET` is
   not a valid id at all. It was fixed upstream in September but never released
@@ -174,7 +182,7 @@ month in 2026 ([OZ #47](https://github.com/OpenZeppelin/relayer-plugin-x402-faci
 
 [`.github/workflows/canary.yml`](.github/workflows/canary.yml) runs
 [`.github/canary.json`](.github/canary.json) every 6 hours: Stellar's x402 demo (testnet and
-mainnet routes), the MPP demo, and the live site's `/check` and `/explorer`. Once a day it also
+mainnet routes), the MPP demo, Nirium's x402 API (testnet and mainnet), and the live site's `/check` and `/explorer`. Once a day it also
 pays the x402 demo 0.01 test USDC. When something is down it opens one issue labelled
 `canary`, comments on it while it stays down, and closes it on recovery. The payment needs a
 repository secret `TOLLBOOTH_CANARY_SECRET` (a key from `tollbooth keygen --fund`; 1 USDC lasts
