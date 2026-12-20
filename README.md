@@ -9,6 +9,10 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 - **Explorer**: finds x402 and MPP payments on Stellar mainnet and classifies them, with the
   reasons and a confidence level for each.
 
+**Try it live: [tollbooth.brimble.app](https://tollbooth.brimble.app)**.
+[Check an endpoint](https://tollbooth.brimble.app/check) or
+[browse the explorer](https://tollbooth.brimble.app/explorer) (recorded snapshots).
+
 > **Status:** the tester is built, on npm, and verified live on Stellar testnet. `check`
 > scores Stellar's x402 demo 100/100 and its MPP demo 90/100. A real **x402 payment** to
 > Stellar's demo scored 100/100 (paid, settled, verified on-chain, replay and expiry
@@ -170,6 +174,8 @@ To run the production build in a container (the host can set `PORT`; default 300
 docker build -t tollbooth-web . && docker run --rm -p 3000:3000 tollbooth-web
 ```
 
+The live site runs this image on Brimble (`brimble.toml`). Every push to `main` redeploys it.
+
 ### Explorer
 
 ```sh
@@ -228,11 +234,12 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Tester: output, `--ci`, `validate` | ✅ Done | Terminal, JSON, Markdown, exit codes. |
 | Tester: scoring | ✅ Done | pass 1, warn 0.5, fail 0, skip not counted; any fail caps at 49. |
 | GitHub Action (`action.yml`) | 🟡 Mock-tested | Self-test workflow runs it against the mock server; not yet run in GitHub Actions against a live endpoint. |
-| Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100); share links; SSRF guard refuses private/metadata hosts, checked again at connect time on every request (DNS rebinding). |
+| Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100) and, on the live site, a real x402 payment to Stellar's demo (tx [`ac3543b9…4416`](https://stellar.expert/explorer/testnet/tx/ac3543b993e6cc1be7fd20765dda27e6499051027e80b340d5ee08274c3a4416), 100/100, replay rejected; the expiry test is CLI only); share links; SSRF guard refuses private/metadata hosts, checked again at connect time on every request (DNS rebinding). |
 | Web `/explorer` | ✅ Real data, recorded | Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
 | Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. Run on testnet and mainnet (results above). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
 | npm package `tollbooth-stellar` | ✅ Published, 0.1.0 | `npx tollbooth-stellar` from a clean folder scored the x402 demo 100/100 and the MPP demo 90/100. Install, `validate`, the library import and its types were tested from the tarball. CI packs it on every push and fails if npm has to rewrite the manifest. |
+| Live site | ✅ Deployed | [tollbooth.brimble.app](https://tollbooth.brimble.app), from the `Dockerfile` via `brimble.toml`. `/check` and "Pay on testnet" run live; `/explorer` shows the recorded snapshots. |
 | CI | ✅ Done | pnpm build/typecheck/test, npm pack, cargo fmt/clippy/test. |
 
 ### Known limits
