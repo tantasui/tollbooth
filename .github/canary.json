@@ -1,0 +1,52 @@
+{
+  "endpoints": [
+    {
+      "name": "Stellar x402 demo (testnet)",
+      "url": "https://stellar.org/x402-demo/api/protected/testnet",
+      "network": "testnet",
+      "facilitator": "https://www.x402.org/facilitator",
+      "minScore": 90,
+      "source": "https://developers.stellar.org/docs/build/agentic-payments/x402"
+    },
+    {
+      "name": "Stellar x402 demo (mainnet route)",
+      "url": "https://stellar.org/x402-demo/api/protected/mainnet",
+      "network": "pubnet",
+      "rpcUrl": "https://rpc.lightsail.network",
+      "minScore": 90,
+      "source": "https://developers.stellar.org/docs/build/agentic-payments/x402"
+    },
+    {
+      "name": "Stellar MPP demo",
+      "url": "https://mpp-server.stellar.buzz/chat",
+      "network": "testnet",
+      "method": "POST",
+      "headers": { "Content-Type": "application/json" },
+      "data": "{\"message\":\"hi\"}",
+      "minScore": 80,
+      "source": "https://developers.stellar.org/docs/build/agentic-payments/mpp"
+    },
+    {
+      "name": "Stellar x402 demo, real payment (testnet)",
+      "url": "https://stellar.org/x402-demo/api/protected/testnet",
+      "mode": "pay",
+      "network": "testnet",
+      "facilitator": "https://www.x402.org/facilitator",
+      "max": "0.01",
+      "noExpiry": true,
+      "minScore": 90,
+      "source": "https://developers.stellar.org/docs/build/agentic-payments/x402"
+    }
+  ],
+  "sites": [
+    {
+      "name": "tollbooth.brimble.app /check (x402 demo)",
+      "url": "https://tollbooth.brimble.app/check?url=https%3A%2F%2Fstellar.org%2Fx402-demo%2Fapi%2Fprotected%2Ftestnet",
+      "minScore": 90
+    },
+    {
+      "name": "tollbooth.brimble.app /explorer",
+      "url": "https://tollbooth.brimble.app/explorer"
+    }
+  ]
+}

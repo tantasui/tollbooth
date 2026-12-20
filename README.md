@@ -163,6 +163,23 @@ It fails the job on any failed check, writes the Markdown report to the job summ
 exposes `score` and `report` outputs. `.github/workflows/action-self-test.yml` runs it against
 the mock server.
 
+### Canary (scheduled monitoring)
+
+`tollbooth canary <file.json>` checks a list of endpoints, and pages of a deployed Tollbooth
+site, and exits 1 if any is down: a failed check, a score under the endpoint's `minScore`, or
+an error. Endpoints marked `"mode": "pay"` make one real testnet payment (with
+`TOLLBOOTH_SECRET`), which is the only way to see a facilitator that still answers 402 but has
+stopped settling. OpenZeppelin's hosted facilitator was in that state on mainnet for about a
+month in 2026 ([OZ #47](https://github.com/OpenZeppelin/relayer-plugin-x402-facilitator/issues/47)).
+
+[`.github/workflows/canary.yml`](.github/workflows/canary.yml) runs
+[`.github/canary.json`](.github/canary.json) every 6 hours: Stellar's x402 demo (testnet and
+mainnet routes), the MPP demo, and the live site's `/check` and `/explorer`. Once a day it also
+pays the x402 demo 0.01 test USDC. When something is down it opens one issue labelled
+`canary`, comments on it while it stays down, and closes it on recovery. The payment needs a
+repository secret `TOLLBOOTH_CANARY_SECRET` (a key from `tollbooth keygen --fund`; 1 USDC lasts
+about 100 days); without it the payment is skipped, not failed.
+
 ### Web
 
 ```sh
@@ -242,6 +259,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Tester: output, `--ci`, `validate` | ✅ Done | Terminal, JSON, Markdown, exit codes. |
 | Tester: scoring | ✅ Done | pass 1, warn 0.5, fail 0, skip not counted; any fail caps at 49. |
 | GitHub Action (`action.yml`) | 🟡 Mock-tested | Self-test workflow runs it against the mock server; not yet run in GitHub Actions against a live endpoint. |
+| Canary (`canary`, scheduled workflow) | 🟡 Built, verified live from the CLI | 2026-12-20: all three endpoints up (100, 100, 90) and a real payment to the x402 demo through the canary path (100/100, tx [`86cb3d0b…dca8`](https://stellar.expert/explorer/testnet/tx/86cb3d0b8b92d1dafce7347f145a8407e4eaf3a0a554e692f94b50e0098fdca8), 11 s). Offline tests use the mock server. The scheduled workflow has not run on GitHub yet. |
 | Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100) and, on the live site, a real x402 payment to Stellar's demo (tx [`ac3543b9…4416`](https://stellar.expert/explorer/testnet/tx/ac3543b993e6cc1be7fd20765dda27e6499051027e80b340d5ee08274c3a4416), 100/100, replay rejected; the expiry test is CLI only); share links; SSRF guard refuses private/metadata hosts, checked again at connect time on every request (DNS rebinding). |
 | Web `/explorer` | ✅ Real data, recorded | Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |

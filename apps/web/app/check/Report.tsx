@@ -27,7 +27,7 @@ export function Report({ report: r, shareHref }: { report: CheckReport; shareHre
           )}
         </div>
         <div className="score-box">
-          <div className={`score ${r.score >= 80 ? "ok" : r.score >= 50 ? "warn" : "bad"}`}>{r.score}</div>
+          <div className={`score ${r.score >= 80 ? "ok" : r.score >= 50 ? "warn" : "bad"}`} data-score={r.score}>{r.score}</div>
           <div className="meta">
             {n.pass} pass · {n.warn} warn · {n.fail} fail
           </div>

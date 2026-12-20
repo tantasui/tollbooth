@@ -3,6 +3,7 @@ import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { validateCheckReport, type CheckReport } from "@tollbooth/shared";
+import { parseCanaryConfig, renderCanaryMarkdown, runCanary } from "./canary.js";
 import { runCheck } from "./check.js";
 import type { RunOptions } from "./context.js";
 import { keygen, parseUsdcAmount } from "./keygen.js";
@@ -25,6 +26,9 @@ Usage:
   tollbooth keygen [--fund] [--usdc N]     New testnet key; --fund: Friendbot XLM, USDC trustline,
                                            and N test USDC bought with test XLM (default 1; 0 skips).
   tollbooth validate <report.json>         Validate a CheckReport file.
+  tollbooth canary <canary.json> [--skip-pay]
+                                           Check every endpoint (and site) in the file; exit 1 if
+                                           any is down. \`pay\` endpoints need TOLLBOOTH_SECRET.
 
 Output:
   --json                 Print the CheckReport as JSON
@@ -93,6 +97,7 @@ export async function main(argv: string[]): Promise<number> {
       "no-close": { type: "boolean" },
       fund: { type: "boolean" },
       usdc: { type: "string" },
+      "skip-pay": { type: "boolean" },
     },
   });
   const [cmd, target] = positionals;
@@ -102,6 +107,27 @@ export async function main(argv: string[]): Promise<number> {
   }
 
   if (cmd === "validate") return validate(target);
+  if (cmd === "canary") {
+    if (!target) throw new UsageError("usage: tollbooth canary <canary.json>");
+    let config;
+    try {
+      config = parseCanaryConfig(JSON.parse(readFileSync(target, "utf8")));
+    } catch (e) {
+      throw new UsageError((e as Error).message);
+    }
+    const secret = process.env.TOLLBOOTH_SECRET;
+    const results = await runCanary(config, {
+      ...(secret ? { secret } : {}),
+      ...(v["rpc-url"] ? { rpcUrl: v["rpc-url"] } : {}),
+      ...(v["skip-pay"] ? { skipPay: true } : {}),
+    });
+    const md = renderCanaryMarkdown(results, new Date().toISOString());
+    if (v["json-file"]) writeFileSync(v["json-file"], JSON.stringify(results, null, 2) + "\n");
+    if (v["md-file"]) writeFileSync(v["md-file"], md, { flag: "a" });
+    if (v.json) process.stdout.write(JSON.stringify(results, null, 2) + "\n");
+    else process.stdout.write(md);
+    return results.some((r) => r.status === "down") ? 1 : 0;
+  }
   if (cmd === "keygen") {
     let usdc: string | undefined;
     if (v.usdc !== undefined) {

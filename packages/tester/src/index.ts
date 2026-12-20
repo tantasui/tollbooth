@@ -10,3 +10,4 @@ export { renderTerminal, renderMarkdown } from "./report/render.js";
 export { computeScore } from "./score.js";
 export { keygen, HorizonKeygenChain, parseUsdcAmount, type KeygenChain, type KeygenResult } from "./keygen.js";
 export type { CheckReport, Check, CheckStatus, Timings, Protocol, Network } from "@tollbooth/shared";
+export { runCanary, parseCanaryConfig, renderCanaryMarkdown, judge, defaultRunEndpoint, type CanaryConfig, type CanaryEndpoint, type CanarySite, type CanaryResult, type CanaryStatus, type CanaryDeps } from "./canary.js";

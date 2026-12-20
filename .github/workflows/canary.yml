@@ -1,0 +1,92 @@
+name: Canary
+
+# Checks the public Stellar x402 / MPP endpoints in .github/canary.json and the live
+# Tollbooth site on a schedule. When something is down it opens (or comments on) one issue
+# labelled `canary`, and closes it once everything is up again.
+#
+# The daily run also makes one real x402 payment on testnet (0.01 test USDC), which is what
+# catches a facilitator that still answers 402 but no longer settles. It needs a repository
+# secret TOLLBOOTH_CANARY_SECRET: a testnet key made with `tollbooth keygen --fund`. Without
+# it the payment is skipped, not failed.
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours: checks only, never pays
+    - cron: "43 9 * * *" # daily: checks plus one testnet payment
+  workflow_dispatch:
+    inputs:
+      pay:
+        description: Also make the testnet payment
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Build the tester
+        env:
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+        run: |
+          corepack pnpm install --frozen-lockfile --filter @tollbooth/tester...
+          corepack pnpm --filter @tollbooth/tester... build
+      - name: Run the canary
+        id: run
+        env:
+          TOLLBOOTH_SECRET: ${{ secrets.TOLLBOOTH_CANARY_SECRET }}
+          PAY: ${{ github.event.schedule == '43 9 * * *' || inputs.pay == true }}
+        run: |
+          args=(canary .github/canary.json --md-file "$RUNNER_TEMP/canary.md" --json-file "$RUNNER_TEMP/canary.json")
+          [ "$PAY" = "true" ] || args+=(--skip-pay)
+          set +e
+          node packages/tester/dist/cli.js "${args[@]}"
+          code=$?
+          set -e
+          [ -f "$RUNNER_TEMP/canary.md" ] && cat "$RUNNER_TEMP/canary.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canary-results
+          path: ${{ runner.temp }}/canary.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Open or update the canary issue
+        if: steps.run.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="$RUNNER_TEMP/issue.md"
+          { cat "$RUNNER_TEMP/canary.md" 2>/dev/null || echo "The canary could not run (exit ${{ steps.run.outputs.code }})."; echo; echo "Run: $RUN_URL"; } > "$body"
+          gh label create canary --color B60205 --description "Scheduled endpoint canary" 2>/dev/null || true
+          n=$(gh issue list --label canary --state open --json number --jq '.[0].number')
+          if [ -z "$n" ]; then
+            gh issue create --title "Canary: an endpoint is down" --label canary --body-file "$body"
+          else
+            gh issue comment "$n" --body-file "$body"
+          fi
+      - name: Close the canary issue once everything is up
+        if: steps.run.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for n in $(gh issue list --label canary --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "All up again. Run: $RUN_URL"
+          done
+      - name: Fail the run if anything is down
+        if: steps.run.outputs.code != '0'
+        run: exit 1

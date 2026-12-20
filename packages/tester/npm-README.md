@@ -20,6 +20,9 @@ tollbooth pay <url> --session --max <amount> [--vouchers N]
 tollbooth keygen [--fund] [--usdc N]       New testnet key; --fund: Friendbot XLM, USDC trustline,
                                            and N test USDC bought with test XLM (default 1).
 tollbooth validate <report.json>           Validate a CheckReport file.
+tollbooth canary <canary.json> [--skip-pay]
+                                           Check a list of endpoints (and, with TOLLBOOTH_SECRET,
+                                           pay the `pay` ones on testnet); exit 1 if any is down.
 ```
 
 The binary is installed as `tollbooth-stellar`, `tollbooth` and `stellar-tollbooth` (the last
@@ -40,7 +43,8 @@ npx tollbooth-stellar check "$STAGING_URL" --ci --md-file "$GITHUB_STEP_SUMMARY"
 ```
 
 `--ci` exits 1 when a check fails (`--fail-on-warn` also on warnings). A GitHub Action wrapper
-lives in the repository (`uses: tantasui/tollbooth@main`).
+lives in the repository (`uses: tantasui/tollbooth@main`). To monitor endpoints on a schedule,
+see the canary in the repository's README.
 
 ## Status
 
