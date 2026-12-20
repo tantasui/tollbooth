@@ -57,7 +57,10 @@ fn migrate(conn: &Connection) -> Result<()> {
         .and_then(|mut s| s.exists([]))
         .map_err(e)?;
     if !has {
-        conn.execute_batch("ALTER TABLE sponsored ADD COLUMN fee_bump_only INTEGER NOT NULL DEFAULT 0;").map_err(e)?;
+        conn.execute_batch(
+            "ALTER TABLE sponsored ADD COLUMN fee_bump_only INTEGER NOT NULL DEFAULT 0;",
+        )
+        .map_err(e)?;
     }
     Ok(())
 }
