@@ -147,3 +147,8 @@ Found live (2026-12-20):
   transfers (mostly by GBVVWAJ7…GT34) and one 5 000 USDC contract-wallet transfer submitted
   by a third party (tx 6ebf9673…c910); none fit an x402 or MPP rule.
 - Hubble (BigQuery) backfill was not tried: no Google Cloud credentials in this environment.
+- 2026-12-20: our own `tollbooth pay` to Stellar's x402 demo (tx `dfc3744b…c582`) was settled by
+  the demo server, not by x402.org (we called only x402.org's `/verify`): inner source
+  GCFO6I…CAG3, fee bump paid by GA6THKUY…VH7TL. So GA6THKUY…VH7TL settles the demo's payments.
+  It is still not in the registry: no page from its operator names it, and this is our
+  inference from one transaction.

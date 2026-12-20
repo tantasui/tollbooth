@@ -19,19 +19,21 @@ Work on `main` with small commits, one concern each. Keep CI green on every push
 Monorepo, shared contract (schemas, generated TS types, Rust serde structs), empty
 facilitator registry, synthetic fixtures, CI, README / AGENTS.md, web shell rendering fixtures.
 
-### 1. Tester (`packages/tester`, `apps/web/app/check`): built, mock-tested
+### 1. Tester (`packages/tester`, `apps/web/app/check`): built, on npm, verified live
 
 Done: `check`, `pay` (x402, MPP charge), `pay --session`, `keygen --fund`, terminal / JSON /
 Markdown / `--ci` output, `action.yml`, web `/check` with testnet pay and share links,
 misbehaving mock servers and a fake chain for offline tests. Check ids: `docs/checks.md`.
 
 Verified live on testnet (2026-12-19): `check` on both demos, `keygen --fund`, a full MPP
-charge `pay` from the CLI and from the web page. See README and `docs/demo-targets.md`.
+charge `pay` from the CLI and from the web page. 2026-12-20: published to npm as
+`tollbooth-stellar`; a full x402 `pay` against Stellar's demo scored 100/100. See README and
+`docs/demo-targets.md`.
 
 Left:
 
-1. A live x402 payment (needs test USDC from Circle's faucet, captcha) and a live MPP session
-   (needs a deployed one-way-channel contract and a server configured with it).
+1. A live MPP session (needs a deployed one-way-channel contract and a server configured
+   with it).
 2. Support factory-based MPP sessions once a package defines them (Stellar's demo uses them).
 3. Record raw HTTP/RPC exchanges into `shared/fixtures/` and replay them in tests.
 4. Confirm `stellar tollbooth …` works as a Stellar CLI plugin.

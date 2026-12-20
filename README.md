@@ -9,11 +9,11 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 - **Explorer**: finds x402 and MPP payments on Stellar mainnet and classifies them, with the
   reasons and a confidence level for each.
 
-> **Status:** the tester is built and verified live on Stellar testnet. `check` scores
-> Stellar's x402 demo 100/100 and its MPP demo 90/100. A real MPP charge payment was made,
-> verified on-chain, and replay- and expiry-tested, both from the CLI and from the web page.
-> Not yet verified live: a real **x402 payment** (needs test USDC from a captcha faucet) and
-> **MPP sessions** (mock-tested only). The explorer classifies real testnet payments (56 in
+> **Status:** the tester is built, on npm, and verified live on Stellar testnet. `check`
+> scores Stellar's x402 demo 100/100 and its MPP demo 90/100. A real **x402 payment** to
+> Stellar's demo scored 100/100 (paid, settled, verified on-chain, replay and expiry
+> rejected), and a real MPP charge payment passed the same tests, from the CLI and the web
+> page. Not yet verified live: **MPP sessions** (mock-tested only). The explorer classifies real testnet payments (56 in
 > the recorded snapshot, 12 at high confidence). On mainnet it found **0** x402 or MPP
 > payments in a full 7-day events pass plus a 52 713-transaction scan. Details in
 > [What's done / mocked](#whats-done--mocked).
@@ -171,7 +171,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Fixtures | ✅ Recorded + synthetic | Recorded tester reports (`check-reports/recorded-*`), 10 recorded RPC transactions (`rpc-txs/`: x402, MPP charge shape, session open/close, normal transfer, sponsored non-payment, escrow, fee-bump self-transfer) and two explorer snapshots (`explorer/`), each with a `*.source.md`. |
 | Tester: `check` (x402 + MPP) | ✅ Verified live | 402 status, header decode (official decoders), schema, scheme/intent, network, USDC contract per network, SEP-41 probe via RPC, payTo, recipient trustline, price, timeout, fee sponsorship, facilitator `/supported`. Live: x402 demo 100/100 (x402.org `/supported` included), MPP demo 90/100. |
 | Tester: `pay`, MPP charge | ✅ Verified live | Real payment against the `@stellar/mpp` README charge server on testnet: official signing, settlement, on-chain transfer verified, fee WARN at 100 stroops, replay and expiry rejected. Tx `a3c017bb…d5f6`. |
-| Tester: `pay`, x402 | 🟡 Mock-tested; live up to signing | Live against Stellar's x402 demo: guard and the official signer ran, and `@x402/stellar` refused for lack of test USDC (reported as `pay.sign` fail). Settlement, PAYMENT-RESPONSE and on-chain checks for x402 are only tested against mocks. |
+| Tester: `pay`, x402 | ✅ Verified live | 2026-12-20, published `npx tollbooth-stellar pay` against Stellar's x402 demo: **100/100**. Signed with `@x402/stellar`, `/verify` on x402.org, settled by the demo in 12 s, PAYMENT-RESPONSE and on-chain transfer match, replay and expiry rejected (one 0.01 USDC charge in total). Tx [`dfc3744b…c582`](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582). Our explorer independently labels it x402. |
 | Tester: `pay --session` (MPP channel) | 🟡 Mock-tested only | N vouchers, replay, close, close amount verified on-chain. Opening a channel is out of band: the channel must already be deployed and known to the server (see below). Stellar's MPP demo uses factory channels, which `pay --session` refuses unsigned. |
 | Tester: `keygen --fund` | ✅ Verified live | Friendbot + USDC trustline via Horizon testnet. Test USDC comes from Circle's faucet (captcha, manual). |
 | Tester: output, `--ci`, `validate` | ✅ Done | Terminal, JSON, Markdown, exit codes. |

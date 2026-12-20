@@ -125,6 +125,27 @@ fn x402_to_known_payee_with_unknown_submitter_is_medium() {
     assert!(p.reasons.iter().any(|r| r.contains("fee bump")));
 }
 
+/// Ground truth: a payment we made ourselves with `tollbooth pay` against Stellar's x402 demo.
+/// The classifier sees only the chain and must still call it x402.
+#[test]
+fn our_own_x402_payment_is_labelled_x402() {
+    let o = run("recorded-x402-tollbooth-pay-testnet", &knowledge());
+    let p = payment(&o);
+    well_formed(p);
+    assert_eq!(p.kind, PaymentKind::X402);
+    assert_eq!(p.confidence, Confidence::Medium);
+    assert_eq!(
+        p.payer,
+        "GDEURLAVLD5X26LF6K66P3AWEHXAVW7HEBGYRUD2WPKMIYLWRHHWNCT3"
+    );
+    assert_eq!(
+        p.payee,
+        "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W"
+    );
+    assert_eq!(p.submitter, DEMO_RELAYER);
+    assert_eq!(p.amount, "100000");
+}
+
 #[test]
 fn x402_via_shared_relayer_is_medium_and_names_it() {
     let k = knowledge_with(&entry("test-relayer", "relayer", DEMO_RELAYER));

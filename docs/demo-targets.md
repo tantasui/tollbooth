@@ -6,7 +6,7 @@ in the docs is marked as such.
 
 | # | Target | Protocol | Where the docs name it | Paid API URL | Last checked (testnet) |
 |---|---|---|---|---|---|
-| 1 | Stellar x402 demo: <https://stellar.org/x402-demo> | x402 v2, `exact` | [x402 docs, "Demo"](https://developers.stellar.org/docs/build/agentic-payments/x402): "Send an x402 payment on Stellar Testnet or Mainnet" | `https://stellar.org/x402-demo/api/protected/testnet` (derived from the [source](https://github.com/stellar/x402-stellar), see below) | 2026-12-19: `check` **100/100** ([report](../shared/fixtures/check-reports/recorded-x402-stellar-demo-check.json)). Not paid: needs test USDC. |
+| 1 | Stellar x402 demo: <https://stellar.org/x402-demo> | x402 v2, `exact` | [x402 docs, "Demo"](https://developers.stellar.org/docs/build/agentic-payments/x402): "Send an x402 payment on Stellar Testnet or Mainnet" | `https://stellar.org/x402-demo/api/protected/testnet` (derived from the [source](https://github.com/stellar/x402-stellar), see below) | 2026-12-19: `check` **100/100** ([report](../shared/fixtures/check-reports/recorded-x402-stellar-demo-check.json)). 2026-12-20: `pay` **100/100**, tx [`dfc3744b…c582`](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582) ([report](../shared/fixtures/check-reports/recorded-x402-stellar-demo-pay.json)). |
 | 2 | Stellar MPP demo: <https://mpp.stellar.buzz> | MPP session (`channel`, factory variant) | [MPP docs, "Demo"](https://developers.stellar.org/docs/build/agentic-payments/mpp): "charges 0.01 USDC per request … on Stellar Testnet" | `POST https://mpp-server.stellar.buzz/chat` (found in the demo page's JS, not in the docs) | 2026-12-19: `check` **90/100**, 3 warns ([report](../shared/fixtures/check-reports/recorded-mpp-stellar-demo-check.json)). Not paid: factory channels aren't supported yet. |
 
 What the live checks found on the MPP demo, worth knowing if you build against it:
@@ -36,11 +36,17 @@ pnpm tester check https://mpp-server.stellar.buzz/chat --method POST \
   --header 'Content-Type: application/json' --data '{"message":"hi"}'
 ```
 
-## A real payment without test USDC
+## Getting test USDC without the captcha
 
-Paying either demo needs things a script can't get: test USDC comes only from
-[Circle's faucet](https://faucet.circle.com/) (captcha), and the MPP demo uses factory
-channels. To see a full live `pay` anyway, run the `@stellar/mpp` README's charge server
+[Circle's faucet](https://faucet.circle.com/) needs a captcha, but the testnet DEX also sells
+Circle's test USDC for test XLM. A path payment to yourself (`pathPaymentStrictReceive`, send
+XLM, receive USDC:GBBD47IF…LFLA5, built and signed with `@stellar/stellar-sdk`) bought 1 USDC
+on 2026-12-20 (tx `fb56fac3…73b7`). That paid for the x402 demo run above. DEX liquidity on
+testnet is not guaranteed; the faucet is the fallback.
+
+## A real payment without the demos
+
+The MPP demo uses factory channels, which `pay` doesn't support. To see a full live `pay` anyway, run the `@stellar/mpp` README's charge server
 locally against **real testnet**, charging in XLM, which Friendbot provides:
 
 ```sh
