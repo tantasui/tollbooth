@@ -22,6 +22,8 @@ export interface RunOptions {
   fetch?: FetchLike;
   /** Injected chain reader (tests). Overrides rpcUrl/noRpc. */
   chain?: ChainReader;
+  /** Send one malformed payment to check it is refused cleanly (x402). Default true. */
+  badPaymentTest?: boolean;
   /** Per-request HTTP timeout. Default 20 s. */
   timeoutMs?: number;
 }

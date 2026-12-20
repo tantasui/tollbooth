@@ -49,9 +49,26 @@ describe("check: x402", () => {
     ["bad-network", "network.id", "fail"],
     ["short-timeout", "timeout.sane", "warn"],
     ["not-sponsored", "x402.fees-sponsored", "warn"],
+    ["crash-on-bad-payment", "x402.bad-payment", "fail"],
+    ["serve-bad-payment", "x402.bad-payment", "fail"],
+    ["leak-on-bad-payment", "x402.bad-payment", "warn"],
   ])("catches %s → %s is %s", async (fault, id, expected) => {
     const r = await x402(fault);
     expect(status(r, id)).toBe(expected);
+  });
+
+  it("names the server's reason when it refuses a malformed payment", async () => {
+    const r = await x402("none");
+    expect(r.report.checks.find((c) => c.id === "x402.bad-payment")?.detail).toBe("Refused with HTTP 402 (server: invalid_payload).");
+    const leak = await x402("leak-on-bad-payment");
+    expect(leak.report.checks.find((c) => c.id === "x402.bad-payment")?.detail).toContain("TypeError: Cannot read properties of undefined");
+  });
+
+  it("can skip the malformed-payment request", async () => {
+    const m = await startMockX402("serve-bad-payment");
+    closers.push(m.close);
+    const r = await runCheck(m.url, { chain: m.chain, badPaymentTest: false });
+    expect(status(r, "x402.bad-payment")).toBeUndefined();
   });
 
   it("skips the on-chain SEP-41 probe offline but still checks the address", async () => {

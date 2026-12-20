@@ -90,6 +90,20 @@ and its playbooks `x402.md` and `mpp.md` in the same folder.
 | Session (channel) contract is deployed out of band; the server is configured with the channel and a 64-hex commitment key | mpp.md "Session" | confirms `pay --session` design |
 | Circle's testnet USDC faucet is web-only (captcha), no API | SKILL.md step 4 | `keygen --fund` buys test USDC on the testnet DEX instead (seen working 2026-12-20, liquidity not guaranteed) and prints the faucet link only as a fallback |
 
+## Production bugs other teams hit (read 2026-12-20)
+
+From Nirium's public devlog (https://github.com/nirium-protocol/nirium/blob/main/docs/devlog.md),
+cross-checked against the upstream issues it links. Tollbooth checks for each one it can see
+from outside:
+
+| Bug | Upstream | Tollbooth check |
+|---|---|---|
+| A payload without `accepted` made `@x402/core` answer with a raw `TypeError` | [x402#3171](https://github.com/x402-foundation/x402/issues/3171), fixed by [#3180](https://github.com/x402-foundation/x402/pull/3180) | `x402.bad-payment` (sends exactly that payload; never pays) |
+| A rejected payment (402, body `{}`) settled anyway ~30 s later | [x402#3148](https://github.com/x402-foundation/x402/issues/3148), open | not yet: needs watching the payer's balance after a refusal |
+| OpenZeppelin's hosted facilitator stopped settling on mainnet for about a month (stale RPC URL) | [OZ relayer-plugin-x402-facilitator#47](https://github.com/OpenZeppelin/relayer-plugin-x402-facilitator/issues/47), closed | the canary's daily `pay` (a 402 challenge alone does not show it) |
+| A settle-time amount override was not checked against the agreed amount | [x402#3338](https://github.com/x402-foundation/x402/pull/3338), merged | `onchain.transfer` compares the on-chain amount with the requirements |
+| "MPP is billing in production" was claimed from a valid 402 challenge alone | (Nirium's own correction) | why `check` and `pay` are separate, and why the canary pays |
+
 ## Found live (2026-12-19, testnet)
 
 - `@stellar/stellar-sdk` 15.1.0 can't parse the current testnet ledger header

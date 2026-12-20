@@ -42,6 +42,12 @@ describe("pay: x402", () => {
     expect(r.timings.settleMs).toBeGreaterThanOrEqual(0);
   });
 
+  it("says why the server refused the replay and the expired payment", async () => {
+    const { r } = await payX("none");
+    expect(r.checks.find((c) => c.id === "replay.rejected")?.detail).toContain("(server: invalid_transaction_state)");
+    expect(r.checks.find((c) => c.id === "expiry.rejected")?.detail).toContain("(server: invalid_exact_stellar_payload_expired)");
+  });
+
   it.each<[X402Fault, string, "fail" | "warn"]>([
     ["no-replay-protection", "replay.rejected", "fail"],
     ["accepts-expired", "expiry.rejected", "fail"],

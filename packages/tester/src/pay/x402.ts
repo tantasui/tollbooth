@@ -1,4 +1,5 @@
 import { decodePaymentResponseHeader, encodePaymentSignatureHeader } from "@x402/core/http";
+import { reasonSuffix, rejectionReason } from "../protocol/rejection.js";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import type { CheckReport } from "@tollbooth/shared";
@@ -73,9 +74,10 @@ export async function payX402(url: string, payer: X402Payer, o: RunOptions & Pay
     c.fail("paid.status-200", "Paid request succeeds", `Paid request failed: ${errMsg(e)}`);
     return finish(verifyMs !== undefined ? { verifyMs } : {});
   }
-  await paid.body?.cancel().catch(() => undefined);
+  const paidReason = paid.ok ? undefined : await rejectionReason(paid);
+  if (paid.ok) await paid.body?.cancel().catch(() => undefined);
   const timings = { ...(verifyMs !== undefined ? { verifyMs } : {}), settleMs };
-  c.expect(paid.ok, "paid.status-200", "Paid request succeeds", `HTTP ${paid.status} after payment (${settleMs} ms incl. settlement).`, `HTTP ${paid.status} after payment.`);
+  c.expect(paid.ok, "paid.status-200", "Paid request succeeds", `HTTP ${paid.status} after payment (${settleMs} ms incl. settlement).`, `HTTP ${paid.status} after payment${reasonSuffix(paidReason)}.`);
 
   // PAYMENT-RESPONSE
   const prHeader = paid.headers.get("payment-response");
@@ -115,9 +117,10 @@ export async function payX402(url: string, payer: X402Payer, o: RunOptions & Pay
 export async function replayTest(c: Checks, send: () => Promise<Response>) {
   try {
     const r = await send();
-    await r.body?.cancel().catch(() => undefined);
-    if (r.ok) c.fail("replay.rejected", "Replayed payment is rejected", `Resending the same payment got HTTP ${r.status}: the server served the resource again without a new payment (no replay protection).`);
-    else c.pass("replay.rejected", "Replayed payment is rejected", `Resending the same payment got HTTP ${r.status}.`);
+    if (r.ok) {
+      await r.body?.cancel().catch(() => undefined);
+      c.fail("replay.rejected", "Replayed payment is rejected", `Resending the same payment got HTTP ${r.status}: the server served the resource again without a new payment (no replay protection).`);
+    } else c.pass("replay.rejected", "Replayed payment is rejected", `Resending the same payment got HTTP ${r.status}${reasonSuffix(await rejectionReason(r))}.`);
   } catch (e) {
     c.warn("replay.rejected", "Replayed payment is rejected", `Replay request failed at the transport level: ${errMsg(e)}`);
   }
@@ -138,9 +141,10 @@ async function expiryTestX402(c: Checks, url: string, payer: X402Payer, pr: NonN
   await sleep(waitMs);
   try {
     const r = await makeFetch(o, PAY_TIMEOUT_MS)(url, requestInit(o, { "PAYMENT-SIGNATURE": encodePaymentSignatureHeader(p) }));
-    await r.body?.cancel().catch(() => undefined);
-    if (r.ok) c.fail(id, title, `A payment whose authorization expired (~${shortS}s expiry, sent ${Math.round(waitMs / 1000)}s later) got HTTP ${r.status}.`);
-    else c.pass(id, title, `Authorization signed with a ~${shortS}s expiry and sent ${Math.round(waitMs / 1000)}s later got HTTP ${r.status}.`);
+    if (r.ok) {
+      await r.body?.cancel().catch(() => undefined);
+      c.fail(id, title, `A payment whose authorization expired (~${shortS}s expiry, sent ${Math.round(waitMs / 1000)}s later) got HTTP ${r.status}.`);
+    } else c.pass(id, title, `Authorization signed with a ~${shortS}s expiry and sent ${Math.round(waitMs / 1000)}s later got HTTP ${r.status}${reasonSuffix(await rejectionReason(r))}.`);
   } catch (e) {
     c.warn(id, title, `Expired-payment request failed at the transport level: ${errMsg(e)}`);
   }

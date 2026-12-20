@@ -1,7 +1,8 @@
 import type { CheckReport, Network } from "@tollbooth/shared";
 import { Checks, errMsg, timed } from "./checks.js";
-import { makeChainFor, makeFetch, requestInit, type RunOptions } from "./context.js";
+import { makeChainFor, makeFetch, requestInit, type FetchLike, type RunOptions } from "./context.js";
 import { analyzeMpp, type MppAnalysis } from "./protocol/mpp.js";
+import { looksLikeInternalError, reasonSuffix, rejectionReason } from "./protocol/rejection.js";
 import { analyzeX402, type X402Analysis } from "./protocol/x402.js";
 import { computeScore } from "./score.js";
 
@@ -75,6 +76,7 @@ export async function runCheck(url: string, opts: RunOptions = {}): Promise<Chec
       chainFor,
       ...(opts.facilitator ? { facilitator: opts.facilitator } : {}),
     });
+    if (opts.badPaymentTest !== false) await badPaymentTest(c, url, opts, fetch);
     const r = finish(c, { url, checkedAt, protocol: "x402", network: x402.network ?? opts.network ?? "stellar:testnet", challengeMs, t0 }, "x402");
     return { ...r, x402 };
   }
@@ -99,4 +101,33 @@ function finish(
     score: computeScore(c.list),
   };
   return { report, detected };
+}
+
+/**
+ * x402.bad-payment — a malformed payment must be refused cleanly. Sends a PAYMENT-SIGNATURE
+ * that decodes but has no `accepted` field (the input behind x402-foundation/x402#3171, where
+ * the server answered with a raw TypeError). Costs nothing: nothing is signed.
+ */
+export async function badPaymentTest(c: Checks, url: string, opts: RunOptions, fetch: FetchLike) {
+  const id = "x402.bad-payment";
+  const title = "Malformed payment is refused cleanly";
+  const junk = Buffer.from(JSON.stringify({ x402Version: 2, payload: {} })).toString("base64");
+  let r: Response;
+  try {
+    r = await fetch(url, requestInit(opts, { "PAYMENT-SIGNATURE": junk }));
+  } catch (e) {
+    c.warn(id, title, `The request with a malformed payment failed at the transport level: ${errMsg(e)}`);
+    return;
+  }
+  if (r.ok) {
+    await r.body?.cancel().catch(() => undefined);
+    c.fail(id, title, `A malformed payment (no \`accepted\`, no signature) got HTTP ${r.status}: the server served the resource without a valid payment.`);
+    return;
+  }
+  const reason = await rejectionReason(r);
+  if (r.status >= 500) c.fail(id, title, `A malformed payment got HTTP ${r.status}${reasonSuffix(reason)}. It should be refused with 402 and a reason, not crash.`);
+  else if (reason && looksLikeInternalError(reason))
+    c.warn(id, title, `Refused with HTTP ${r.status}, but the reason leaks an internal error: ${reason}. See x402-foundation/x402#3171.`);
+  else if (r.status === 402) c.pass(id, title, `Refused with HTTP 402${reasonSuffix(reason)}.`);
+  else c.warn(id, title, `Refused with HTTP ${r.status}${reasonSuffix(reason)}; x402 servers answer an invalid payment with 402.`);
 }

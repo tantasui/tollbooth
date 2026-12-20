@@ -39,6 +39,7 @@ Output:
 
 Request:
   --method <M>  --data <body>  --header 'K: V' (repeatable)  --timeout <ms>
+  --no-bad-payment           x402: don't send the malformed payment (one extra request; never pays)
 
 Stellar:
   --network testnet|pubnet   Preferred network (check) / required network (pay; default testnet)
@@ -98,6 +99,7 @@ export async function main(argv: string[]): Promise<number> {
       fund: { type: "boolean" },
       usdc: { type: "string" },
       "skip-pay": { type: "boolean" },
+      "no-bad-payment": { type: "boolean" },
     },
   });
   const [cmd, target] = positionals;
@@ -172,6 +174,7 @@ export async function main(argv: string[]): Promise<number> {
     ...(v.timeout ? { timeoutMs: Number(v.timeout) } : {}),
     ...(v["rpc-url"] ? { rpcUrl: v["rpc-url"] } : {}),
     ...(v["no-rpc"] ? { noRpc: true } : {}),
+    ...(v["no-bad-payment"] ? { badPaymentTest: false } : {}),
     ...(v.facilitator ? { facilitator: { url: v.facilitator, ...(facKey ? { apiKey: facKey } : {}) } } : {}),
   };
 

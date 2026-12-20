@@ -9,6 +9,7 @@ import { NETWORKS } from "../stellar/networks.js";
 import { guardPayment, type PayOptions } from "./guard.js";
 import { checkInclusionFee, verifyTransferOnChain, waitForTx } from "./onchain.js";
 import type { MppPayer } from "./payers.js";
+import { reasonSuffix, rejectionReason } from "../protocol/rejection.js";
 import { replayTest } from "./x402.js";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -69,8 +70,9 @@ export async function payMppCharge(url: string, payer: MppPayer, o: RunOptions &
     c.fail("paid.status-200", "Paid request succeeds", `Paid request failed: ${errMsg(e)}`);
     return finish();
   }
-  await paid.body?.cancel().catch(() => undefined);
-  c.expect(paid.ok, "paid.status-200", "Paid request succeeds", `HTTP ${paid.status} after payment (${settleMs} ms incl. on-chain settlement).`, `HTTP ${paid.status} after payment.`);
+  const paidReason = paid.ok ? undefined : await rejectionReason(paid);
+  if (paid.ok) await paid.body?.cancel().catch(() => undefined);
+  c.expect(paid.ok, "paid.status-200", "Paid request succeeds", `HTTP ${paid.status} after payment (${settleMs} ms incl. on-chain settlement).`, `HTTP ${paid.status} after payment${reasonSuffix(paidReason)}.`);
   const ref = paid.ok ? readReceipt(c, paid, "mpp.receipt") : undefined;
   const txHash = ref && HASH.test(ref) ? ref : undefined;
   if (ref && !txHash) c.warn("mpp.receipt.tx", "Receipt references the transaction", `Receipt reference ${ref} is not a transaction hash; cannot verify on-chain.`);

@@ -26,7 +26,10 @@ export type X402Fault =
   | "accepts-expired" // ignores authorization expiry
   | "min-fee" // settles with the 100-stroop minimum inclusion fee
   | "wrong-amount-onchain" // settles a smaller amount than required
-  | "bad-payment-response"; // PAYMENT-RESPONSE lies about the network
+  | "bad-payment-response" // PAYMENT-RESPONSE lies about the network
+  | "crash-on-bad-payment" // 500 on a payload without `accepted` (x402#3171)
+  | "leak-on-bad-payment" // 402, but the reason is a raw TypeError (x402#3171 as shipped)
+  | "serve-bad-payment"; // serves the resource for a payload without `accepted`
 
 export interface MockX402 {
   url: string;
@@ -68,6 +71,12 @@ export async function startMockX402(fault: X402Fault = "none", chain = new FakeC
     if (typeof sig !== "string") return challenge();
 
     const payload = decodePaymentSignatureHeader(sig);
+    if (!(payload as { accepted?: unknown }).accepted) {
+      const leak = "TypeError: Cannot read properties of undefined (reading 'scheme')";
+      if (fault === "crash-on-bad-payment") return void res.writeHead(500, { "content-type": "application/json" }).end(JSON.stringify({ error: leak }));
+      if (fault === "leak-on-bad-payment") return challenge(leak);
+      if (fault === "serve-bad-payment") return void res.writeHead(200, { "content-type": "application/json" }).end('{"data":"free"}');
+    }
     const fake = parseFake(String((payload.payload as { transaction?: string }).transaction));
     if (!fake) return challenge("invalid_payload");
     if (fault !== "no-replay-protection" && seen.has(sig)) return challenge("invalid_transaction_state");
