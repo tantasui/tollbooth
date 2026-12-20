@@ -138,3 +138,28 @@ export function fillDays(days: Day[]): Day[] {
   }
   return out;
 }
+
+/** One bar of the activity chart: a day, or a week starting on Monday. */
+export interface Bucket {
+  start: string;
+  count: number;
+}
+
+/** Ranges longer than this are shown per week, so nine sparse months don't become 270 hairlines. */
+export const DAILY_LIMIT = 45;
+
+/** Daily buckets for short ranges, Monday-based weekly buckets for long ones; gaps are zero. */
+export function bucketDays(days: Day[]): { unit: "day" | "week"; buckets: Bucket[] } {
+  const filled = fillDays([...days].sort((a, b) => a.day.localeCompare(b.day)));
+  if (filled.length <= DAILY_LIMIT) return { unit: "day", buckets: filled.map((d) => ({ start: d.day, count: d.count })) };
+  const weeks: Bucket[] = [];
+  for (const d of filled) {
+    const t = new Date(`${d.day}T00:00:00Z`);
+    t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+    const start = t.toISOString().slice(0, 10);
+    const last = weeks[weeks.length - 1];
+    if (last?.start === start) last.count += d.count;
+    else weeks.push({ start, count: d.count });
+  }
+  return { unit: "week", buckets: weeks };
+}
