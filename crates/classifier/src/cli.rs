@@ -204,8 +204,9 @@ pub fn ingest(a: &Args) -> Result<(), String> {
         return Ok(());
     }
     let n = a.network()?;
+    let horizon = a.get("mode") == Some("horizon");
     let mode = match a.get("mode").unwrap_or("scan") {
-        "scan" => Mode::Scan,
+        "scan" | "horizon" => Mode::Scan,
         "events" => Mode::Events,
         m => return Err(format!("unknown --mode {m}")),
     };
@@ -231,6 +232,19 @@ pub fn ingest(a: &Args) -> Result<(), String> {
         event_window: a.num("event-window")?.unwrap_or(2000),
         channels: a.get("no-channels").is_none(),
     };
+    if horizon {
+        let base = a
+            .get("horizon-url")
+            .unwrap_or(crate::horizon::default_horizon(n))
+            .to_owned();
+        let h = crate::horizon::HttpHorizon { base };
+        let lookup = crate::ingest::CachedLookup {
+            rpc: &rpc,
+            store: &store,
+        };
+        let r = crate::ingest::ingest_horizon(&h, &store, &k, &opts, &lookup, &now())?;
+        return print_json(&r);
+    }
     let r = run_ingest(&rpc, &store, &k, &opts, &now())?;
     print_json(&r)
 }

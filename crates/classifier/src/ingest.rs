@@ -9,7 +9,8 @@
 //!   retention window, but it only finds payments to payees we already know.
 //!
 //! RPC keeps a limited window (the stock default is 120 960 ledgers, about
-//! 7 days); anything older needs a different source (see `--hubble`).
+//! 7 days). For older payments to known payees, [`ingest_horizon`] reads their whole
+//! history from Horizon; a full backfill needs Hubble (see `--hubble`).
 
 use std::collections::BTreeSet;
 
@@ -235,6 +236,81 @@ fn address_topic(a: &str) -> Result<String, String> {
 }
 
 /// Payees to watch: registry x402-payee / mpp-service entries + extras.
+/// Backfill from Horizon: the full history of contract-call transfers to each watched payee
+/// (registry `x402-payee` / `mpp-service` entries plus `--watch`), however old. Horizon gives
+/// no result meta, so labels rest on the call and its auth entries. Idempotent: re-running
+/// replaces the same rows. Coverage is logged as mode `horizon`.
+pub fn ingest_horizon<H: crate::horizon::HorizonSource>(
+    h: &H,
+    store: &Store,
+    k: &Knowledge,
+    o: &IngestOpts,
+    lookup: &dyn WasmLookup,
+    now: &str,
+) -> Result<IngestReport, String> {
+    let payees = watch_list(k, o);
+    if payees.is_empty() {
+        return Err(
+            "horizon mode needs payees: none in the registry for this network; pass --watch G…"
+                .into(),
+        );
+    }
+    let mut r = IngestReport::default();
+    let (mut lo, mut hi) = (u32::MAX, 0u32);
+    let mut seen: BTreeSet<String> = BTreeSet::new();
+    'payees: for payee in &payees {
+        let mut cursor: Option<String> = None;
+        loop {
+            if o.max_pages.is_some_and(|m| r.pages >= m) {
+                r.stopped = "max pages reached; history may be incomplete".into();
+                break 'payees;
+            }
+            let page = h
+                .payments_page(payee, cursor.as_deref())
+                .map_err(|e| e.to_string())?;
+            r.pages += 1;
+            for rec in &page {
+                let Some(hash) = crate::horizon::incoming_invoke(rec, payee) else {
+                    continue;
+                };
+                if !seen.insert(hash.clone()) {
+                    continue;
+                }
+                let Some(tx) = h.transaction(&hash).map_err(|e| e.to_string())? else {
+                    continue;
+                };
+                lo = lo.min(tx.ledger);
+                hi = hi.max(tx.ledger);
+                process(&tx, o.network, k, lookup, store, &mut r)?;
+            }
+            match page
+                .last()
+                .and_then(|p| p.get("paging_token"))
+                .and_then(|t| t.as_str())
+            {
+                Some(t) if page.len() >= 200 => cursor = Some(t.to_owned()),
+                _ => break,
+            }
+        }
+    }
+    if r.stopped.is_empty() {
+        r.stopped = format!("full history of {} watched payee(s)", payees.len());
+    }
+    if hi > 0 {
+        r.from_ledger = lo;
+        r.to_ledger = hi;
+    }
+    store.log_scan(
+        o.network,
+        "horizon",
+        r.from_ledger,
+        r.to_ledger,
+        r.txs_seen,
+        now,
+    )?;
+    Ok(r)
+}
+
 pub fn watch_list(k: &Knowledge, o: &IngestOpts) -> Vec<String> {
     let mut set: BTreeSet<String> = o.watch.iter().cloned().collect();
     for e in k.registry.entries(o.network) {

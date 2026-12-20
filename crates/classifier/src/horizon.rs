@@ -39,6 +39,82 @@ pub fn get_transaction(base: &str, hash: &str) -> Result<Option<RpcTx>, RpcError
     from_horizon(&v).map(Some)
 }
 
+/// What the Horizon backfill reads. The HTTP implementation is [`HttpHorizon`]; tests
+/// use a fixture-backed fake.
+pub trait HorizonSource {
+    /// One page (ascending, up to 200) of `GET /accounts/<account>/payments` records after
+    /// `cursor`. Includes `invoke_host_function` operations, whose records carry
+    /// `asset_balance_changes`.
+    fn payments_page(&self, account: &str, cursor: Option<&str>) -> Result<Vec<Value>, RpcError>;
+    fn transaction(&self, hash: &str) -> Result<Option<RpcTx>, RpcError>;
+}
+
+pub struct HttpHorizon {
+    pub base: String,
+}
+
+impl HorizonSource for HttpHorizon {
+    fn payments_page(&self, account: &str, cursor: Option<&str>) -> Result<Vec<Value>, RpcError> {
+        let mut url = format!(
+            "{}/accounts/{account}/payments?order=asc&limit=200",
+            self.base.trim_end_matches('/')
+        );
+        if let Some(c) = cursor {
+            url.push_str("&cursor=");
+            url.push_str(c);
+        }
+        let resp = http_agent()?
+            .get(&url)
+            .call()
+            .map_err(|e| RpcError(format!("horizon: {e}")))?;
+        let status = resp.status().as_u16();
+        if status == 404 {
+            // Account never created on this network.
+            return Ok(Vec::new());
+        }
+        let v: Value = resp
+            .into_body()
+            .read_json()
+            .map_err(|e| RpcError(format!("horizon: HTTP {status}, bad JSON: {e}")))?;
+        if status != 200 {
+            return Err(RpcError(format!("horizon: HTTP {status}: {v}")));
+        }
+        Ok(v.pointer("/_embedded/records")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default())
+    }
+
+    fn transaction(&self, hash: &str) -> Result<Option<RpcTx>, RpcError> {
+        get_transaction(&self.base, hash)
+    }
+}
+
+/// A payments record worth classifying: a successful contract call that moved a token to
+/// `account`. Classic payments are skipped (x402 and MPP settle through contract calls).
+pub fn incoming_invoke(record: &Value, account: &str) -> Option<String> {
+    if record.get("type").and_then(Value::as_str) != Some("invoke_host_function")
+        || record
+            .get("transaction_successful")
+            .and_then(Value::as_bool)
+            != Some(true)
+    {
+        return None;
+    }
+    let to_account = record
+        .get("asset_balance_changes")
+        .and_then(Value::as_array)?
+        .iter()
+        .any(|c| c.get("to").and_then(Value::as_str) == Some(account));
+    if !to_account {
+        return None;
+    }
+    record
+        .get("transaction_hash")
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+}
+
 /// Reshapes a Horizon transaction record into the `getTransactions` item form.
 pub fn from_horizon(v: &Value) -> Result<RpcTx, RpcError> {
     let s = |k: &str| v.get(k).and_then(Value::as_str).map(str::to_owned);

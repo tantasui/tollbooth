@@ -17,26 +17,24 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 > scores Stellar's x402 demo 100/100 and its MPP demo 90/100. A real **x402 payment** to
 > Stellar's demo scored 100/100 (paid, settled, verified on-chain, replay and expiry
 > rejected), and a real MPP charge payment passed the same tests, from the CLI and the web
-> page. Not yet verified live: **MPP sessions** (mock-tested only). The explorer classifies real testnet payments (56 in
-> the recorded snapshot, 12 at high confidence). On mainnet it found **0** x402 or MPP
-> payments in a full 7-day events pass plus a 52 713-transaction scan. Details in
-> [What's done / mocked](#whats-done--mocked).
+> page. Not yet verified live: **MPP sessions** (mock-tested only). The explorer shows **79
+> real x402 payments on mainnet** (March to December 2026, 16 payers, 2 paid APIs) and 56 on
+> testnet (12 at high confidence). Details in [What's done / mocked](#whats-done--mocked).
 
 ## What Tollbooth found
 
 Things we learned by pointing these tools at the real networks (December 2026). Each one
 links to the evidence.
 
-- **Agent payments on Stellar mainnet are real but sparse.** Over the RPC's whole ~7-day
-  window (13–20 Dec), the explorer watched every transfer to Stellar's mainnet x402 demo address
-  and to Nirium's mainnet billing account, and every payment-channel `open`/`close` event from
-  any contract. It also read every transaction in a 52,713-transaction slice. It found **0**
-  x402 or MPP payments. That matches the one public count we found: Nirium reports 43 settled
-  x402 payments to that account over five months, the last on 9 Dec
-  ([their evidence](https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md)). On
-  testnet the same code labels 56 (12 at high confidence), and our own x402 payment is a test
-  fixture it labels correctly, so this is a measurement of a young market, not a blind
-  classifier. ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
+- **Agent payments on Stellar mainnet are real but sparse: 79 in nine months.** Reading the
+  whole history of the two known mainnet x402 payees from Horizon, the explorer labels **79
+  x402 payments** from 16 payers, 1.79 USDC in total: 36 to Stellar's own mainnet x402 demo
+  (10 payers, from 9 March) and 43 to Nirium (6 payers, July to 9 December). In the RPC's
+  ~7-day window (13–20 Dec) it found none: no transfer to either payee, no payment-channel
+  event from any contract, and nothing in a 52,713-transaction full scan. Payments to payees
+  we don't know, through a facilitator nobody has published, are counted as sponsored
+  transfers but not labelled, so 79 is a floor.
+  ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
   [methodology](docs/explorer-methodology.md))
 - **On published mainnet ground truth, the classifier finds all of it.** Nirium lists its
   mainnet x402 payments to its billing account. We read every incoming transfer to that
@@ -50,6 +48,8 @@ links to the evidence.
   to it, and 16 others the explorer found, were fee-bumped by one account
   (`GA6THKUY…VH7TL`) that no public page names. An agent can't tell from the chain who settled
   its payment. ([tx](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582))
+  On mainnet, all 79 payments (the demo's and Nirium's) were fee-bumped by a different single
+  account, `GA5SXMFJ…IF3M`: one sponsor carries all the mainnet x402 traffic we can see.
 - **The `@stellar/mpp` you install from npm ships invalid mainnet token ids.** In 0.7.1, still
   the latest, `USDC_SAC_MAINNET` is missing its last two characters and `XLM_SAC_MAINNET` is
   not a valid id at all. It was fixed upstream in September but never released
@@ -208,6 +208,7 @@ The live site runs this image on Brimble (`brimble.toml`). Every push to `main` 
 cargo run --release -p tollbooth-classifier -- ingest --network testnet --mode events
 # Read every transaction from a ledger on (resumable; run again to continue)
 cargo run --release -p tollbooth-classifier -- ingest --network pubnet --mode scan --from <ledger> --max-pages 500
+cargo run --release -p tollbooth-classifier -- ingest --network pubnet --mode horizon   # whole history of registered payees
 cargo run --release -p tollbooth-classifier -- serve        # JSON API on :8790
 cargo run --release -p tollbooth-classifier -- mcp          # MCP server on stdio, same queries
 cargo run --release -p tollbooth-classifier -- candidates --network testnet   # for human review
@@ -261,9 +262,9 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | GitHub Action (`action.yml`) | 🟡 Mock-tested | Self-test workflow runs it against the mock server; not yet run in GitHub Actions against a live endpoint. |
 | Canary (`canary`, scheduled workflow) | 🟡 Built, verified live from the CLI | 2026-12-20: all three endpoints up (100, 100, 90) and a real payment to the x402 demo through the canary path (100/100, tx [`86cb3d0b…dca8`](https://stellar.expert/explorer/testnet/tx/86cb3d0b8b92d1dafce7347f145a8407e4eaf3a0a554e692f94b50e0098fdca8), 11 s). Offline tests use the mock server. The scheduled workflow has not run on GitHub yet. |
 | Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100) and, on the live site, a real x402 payment to Stellar's demo (tx [`ac3543b9…4416`](https://stellar.expert/explorer/testnet/tx/ac3543b993e6cc1be7fd20765dda27e6499051027e80b340d5ee08274c3a4416), 100/100, replay rejected; the expiry test is CLI only); share links; SSRF guard refuses private/metadata hosts, checked again at connect time on every request (DNS rebinding). |
-| Web `/explorer` | ✅ Real data, recorded | Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
+| Web `/explorer` | ✅ Real data, recorded | Mainnet: 79 x402 payments (Horizon backfill of the registered payees, plus the 7-day RPC pass and scan). Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
-| Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. Run on testnet and mainnet (results above). `classify-tx`/`fetch-tx --horizon` read single older transactions from Horizon (no result meta there, so labels come from the call and its auth entries). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
+| Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. `--mode horizon` reads the whole history of transfers to the registered payees from Horizon, however old (verified live on mainnet: 79 payments). Run on testnet and mainnet (results above). `classify-tx`/`fetch-tx --horizon` read single older transactions from Horizon (no result meta there, so labels come from the call and its auth entries). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
 | npm package `tollbooth-stellar` | ✅ Published, 0.1.0 | `npx tollbooth-stellar` from a clean folder scored the x402 demo 100/100 and the MPP demo 90/100. Install, `validate`, the library import and its types were tested from the tarball. CI packs it on every push and fails if npm has to rewrite the manifest. |
 | Live site | ✅ Deployed | [tollbooth.brimble.app](https://tollbooth.brimble.app), from the `Dockerfile` via `brimble.toml`. `/check` and "Pay on testnet" run live; `/explorer` shows the recorded snapshots. |
 | CI | ✅ Done | pnpm build/typecheck/test, npm pack, cargo fmt/clippy/test. |
@@ -288,11 +289,12 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 - The web SSRF guard checks every connection's own DNS answer, so DNS rebinding is refused, but
   those requests connect directly: on a host whose outbound traffic must go through an HTTP
   proxy, the web checker can't reach targets.
-- **Explorer coverage is narrow.** Stellar RPC keeps ~7 days. A full `scan` of mainnet runs
-  at about 1 ledger per second here, so mainnet was scanned for 240 ledgers (plus ~1 450 in
-  an unlogged run), and the 7-day window only through watched payees and channel events.
-  x402 payments to unknown payees via unregistered facilitators outside the scanned ledgers
-  are missed.
+- **Explorer coverage is uneven.** For the registered payees we have their whole history
+  (Horizon). Beyond them, Stellar RPC keeps ~7 days and a full `scan` of mainnet runs at about
+  1 ledger per second here, so mainnet was scanned for 240 ledgers (plus ~1 450 in an unlogged
+  run). x402 payments to unknown payees via unregistered facilitators outside those ledgers
+  are missed. Horizon has no result meta, so the 79 backfilled labels rest on the contract
+  call and its auth entries, not on transfer events.
 - **Explorer labels are heuristics.** "MPP charge" (payee submits) and medium-confidence x402
   can be other sponsored flows; see `docs/explorer-methodology.md`.
 

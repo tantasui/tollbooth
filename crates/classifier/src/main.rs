@@ -7,7 +7,7 @@ const HELP: &str = "tollbooth-classify - find and classify x402 / MPP payments o
 
 Usage:
   tollbooth-classify ingest --network pubnet|testnet [--from <ledger>] [--to <ledger>]
-                            [--db explorer.sqlite] [--rpc <url>] [--mode scan|events]
+                            [--db explorer.sqlite] [--rpc <url>] [--mode scan|events|horizon]
                             [--max-pages N] [--watch G…] [--token C…] [--no-channels]
                             [--hubble]
       Read transactions from Stellar RPC, classify them, store them in SQLite.
@@ -15,6 +15,8 @@ Usage:
       first asks getEvents for transfer events on known tokens and fetches only
       those transactions (mainnet has 200+ transactions per ledger), plus
       one-way-channel open/close events unless --no-channels.
+      --mode horizon reads the whole history of transfers to the watched payees
+      from Horizon (--horizon-url to override), however old; no meta there.
       RPC keeps only a recent window (about 7 days on most providers);
       --hubble prints how to backfill from SDF's Hubble dataset instead.
   tollbooth-classify serve [--db explorer.sqlite] [--port 8790]

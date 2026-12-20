@@ -113,6 +113,7 @@ URL where its operator publishes the address (a `/supported` response, docs, a r
 
 ```sh
 cargo run --release -p tollbooth-classifier -- ingest --network testnet --mode events
+cargo run --release -p tollbooth-classifier -- ingest --network pubnet --mode horizon  # whole history of registered payees
 cargo run --release -p tollbooth-classifier -- serve      # http://127.0.0.1:8790/stats
 TOLLBOOTH_EXPLORER_API=http://127.0.0.1:8790 pnpm --filter @tollbooth/web dev
 ```
