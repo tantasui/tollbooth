@@ -2,6 +2,7 @@
   "name": "tollbooth",
   "private": true,
   "description": "Developer tooling for agent payments (x402 / MPP) on Stellar",
+  "license": "MIT",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22 <23"

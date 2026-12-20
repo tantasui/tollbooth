@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Tollbooth: test x402 and MPP paid endpoints on Stellar end to end",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "tollbooth": "./dist/cli.js",

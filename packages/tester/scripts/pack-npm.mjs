@@ -88,4 +88,5 @@ const manifest = {
 };
 writeFileSync(join(out, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
 cpSync(join(pkgDir, "npm-README.md"), join(out, "README.md"));
+cpSync(join(pkgDir, "..", "..", "LICENSE"), join(out, "LICENSE"));
 console.log(`staged ${NAME}@${pkg.version} in ${relative(process.cwd(), out) || "."}`);

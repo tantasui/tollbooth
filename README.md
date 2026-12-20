@@ -210,3 +210,7 @@ AGENTS.md          rules for contributors and coding agents
 ## Hackathon note
 
 All code in this repository was written during the Stellar Hacks: Full Orbit hackathon.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

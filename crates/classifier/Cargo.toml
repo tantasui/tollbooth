@@ -3,6 +3,7 @@ name = "tollbooth-classifier"
 version = "0.1.0"
 description = "Finds and classifies x402 / MPP payments on Stellar"
 edition.workspace = true
+license.workspace = true
 rust-version.workspace = true
 publish = false
 
