@@ -40,7 +40,7 @@ export async function checkAsset(
     const other = Object.values(NETWORKS).find((n) => n.id !== network && n.usdcContract === asset);
     if (asset === own) c.pass("asset.usdc", "Asset is the network's USDC", `USDC contract for ${network}.`);
     else if (other) c.fail("asset.usdc", "Asset is the network's USDC", `${asset} is the USDC contract for ${other.id}, but the challenge says ${network}. Payments will fail or go to the wrong token.`, { expected: own });
-    else c.warn("asset.usdc", "Asset is the network's USDC", `Not USDC (${own}). Allowed — any SEP-41 token works — but agents default to USDC and may refuse other tokens.`, { expectedUsdc: own });
+    else c.warn("asset.usdc", "Asset is the network's USDC", `${asset} is not USDC (${network} USDC is ${own}). Allowed — any SEP-41 token works — but agents default to USDC and may refuse other tokens.`, { expectedUsdc: own });
   }
 
   if (!chain) {

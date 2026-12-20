@@ -6,6 +6,9 @@ import { Challenge, Receipt } from "mppx";
 import { CHANNEL, FakeChain, PAYEE, PAYER, USDC_PUBNET, USDC_TESTNET } from "./fake-chain.js";
 import { parseFake } from "./fake-payers.js";
 
+/** A well-formed contract id that is no network's USDC (32 bytes of 0x07). Not a real token. */
+export const OTHER_TOKEN = "CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR";
+
 /**
  * A local MPP server that misbehaves on purpose. Challenges and receipts are serialized with
  * mppx (official); settlement writes synthetic transactions into a FakeChain.
@@ -14,6 +17,7 @@ export type MppFault =
   | "none"
   | "bad-header"
   | "wrong-asset"
+  | "other-token" // a SEP-41 token that is not USDC (allowed, warned)
   | "no-network"
   | "no-expires"
   | "expired-challenge"
@@ -47,7 +51,7 @@ export async function startMockMpp(fault: MppFault = "none", chain = new FakeCha
       ? { amount, channel: CHANNEL, methodDetails: { network: "stellar:testnet", cumulativeAmount: String(cumulative) } }
       : {
           amount,
-          currency: fault === "wrong-asset" ? USDC_PUBNET : USDC_TESTNET,
+          currency: fault === "wrong-asset" ? USDC_PUBNET : fault === "other-token" ? OTHER_TOKEN : USDC_TESTNET,
           recipient: PAYEE.publicKey(),
           ...(fault === "no-network" ? {} : { methodDetails: { network: "stellar:testnet" } }),
         };

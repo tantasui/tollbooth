@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { validateCheckReport } from "@tollbooth/shared";
 import { runCheck } from "../src/check.js";
-import { FakeChain } from "./fixtures/fake-chain.js";
-import { startMockMpp, type MppFault } from "./fixtures/mock-mpp-server.js";
+import { FakeChain, USDC_TESTNET } from "./fixtures/fake-chain.js";
+import { OTHER_TOKEN, startMockMpp, type MppFault } from "./fixtures/mock-mpp-server.js";
 import { startMockX402, type X402Fault } from "./fixtures/mock-x402-server.js";
 
 const closers: (() => Promise<void>)[] = [];
@@ -122,6 +122,13 @@ describe("check: MPP", () => {
     expect(status(r, "asset.usdc")).toBe("pass");
     expect(status(r, "payto.trustline")).toBe("pass");
     expect(r.report.checks.filter((c) => c.status === "fail")).toEqual([]);
+  });
+
+  it("names the actual asset when it warns that it is not USDC", async () => {
+    const r = await mpp("other-token");
+    const c = r.report.checks.find((x) => x.id === "asset.usdc")!;
+    expect(c.status).toBe("warn");
+    expect(c.detail).toMatch(new RegExp(`^${OTHER_TOKEN} is not USDC \\(stellar:testnet USDC is ${USDC_TESTNET}\\)`));
   });
 
   it("recognises a session (channel) endpoint", async () => {
