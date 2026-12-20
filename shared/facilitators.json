@@ -2,7 +2,59 @@
   "$schema": "./schemas/facilitators.schema.json",
   "version": 1,
   "networks": {
-    "stellar:pubnet": [],
-    "stellar:testnet": []
+    "stellar:pubnet": [
+      {
+        "id": "stellar-x402-demo-payee-pubnet",
+        "name": "Stellar x402 demo (stellar.org/x402-demo), mainnet payTo",
+        "role": "x402-payee",
+        "address": "GCGUB2W3C53ACYA5GQD5JDLVGRUNYXHWXU3K4OCEWM6B6OGEDGFY5SAR",
+        "source": "https://stellar.org/x402-demo/api/protected/mainnet",
+        "verified": true,
+        "addedAt": "2026-12-20",
+        "notes": "payTo in the PAYMENT-REQUIRED header of this route (stellar:pubnet, USDC CCW67\u2026MI75, 100000 = 0.01 USDC). The demo is linked from https://developers.stellar.org/docs/build/agentic-payments/x402 ."
+      }
+    ],
+    "stellar:testnet": [
+      {
+        "id": "x402-org-facilitator-1",
+        "name": "x402.org facilitator (Coinbase), signer 1",
+        "role": "facilitator",
+        "address": "GC6CSXBV4C6RL3HEDTW57KXYXSSXKAWKGYDEOSATXM3XNKXSR2VRYN3K",
+        "source": "https://www.x402.org/facilitator/supported",
+        "verified": true,
+        "addedAt": "2026-12-20",
+        "notes": "Listed under signers[\"stellar:*\"]; the same endpoint lists stellar:testnet as the only Stellar network."
+      },
+      {
+        "id": "x402-org-facilitator-2",
+        "name": "x402.org facilitator (Coinbase), signer 2",
+        "role": "facilitator",
+        "address": "GC5OLUZ4WANPN6VT7YGTK2SRMZG762KOVKJXHWIO4K57UBASO2FMNRET",
+        "source": "https://www.x402.org/facilitator/supported",
+        "verified": true,
+        "addedAt": "2026-12-20",
+        "notes": "Listed under signers[\"stellar:*\"]."
+      },
+      {
+        "id": "stellar-x402-demo-payee-testnet",
+        "name": "Stellar x402 demo (stellar.org/x402-demo), testnet payTo",
+        "role": "x402-payee",
+        "address": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+        "source": "https://stellar.org/x402-demo/api/protected/testnet",
+        "verified": true,
+        "addedAt": "2026-12-20",
+        "notes": "payTo in the PAYMENT-REQUIRED header of this route."
+      },
+      {
+        "id": "stellar-mpp-demo-recipient-testnet",
+        "name": "Stellar MPP channel demo (mpp.stellar.buzz), recipient",
+        "role": "mpp-service",
+        "address": "GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4",
+        "source": "https://mpp-server.stellar.buzz/chat",
+        "verified": true,
+        "addedAt": "2026-12-20",
+        "notes": "recipient in the WWW-Authenticate request of a POST to this route (intent=channel, factory CDT3\u2026NJ44). The demo is linked from https://developers.stellar.org/docs/build/agentic-payments/mpp ."
+      }
+    ]
   }
 }

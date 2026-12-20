@@ -162,6 +162,8 @@ fn enums_match_schemas() {
             FacilitatorRole::Facilitator,
             FacilitatorRole::Relayer,
             FacilitatorRole::ChannelAccount,
+            FacilitatorRole::X402Payee,
+            FacilitatorRole::MppService,
         ]),
         schema_enum(
             "facilitators.schema.json",

@@ -24,7 +24,11 @@ export type Confidence = "high" | "medium" | "low";
  * StrKey address: account (G...), contract (C...) or muxed account (M...). The pattern checks shape only, not the checksum.
  */
 export type StellarAddress = string;
-export type FacilitatorRole = "facilitator" | "relayer" | "channel-account";
+/**
+ * facilitator: submits x402 settlements. relayer / channel-account: shared submit infrastructure that also carries non-x402 traffic. x402-payee: an x402 resource server's payTo. mpp-service: an MPP server's recipient.
+ */
+export type FacilitatorRole =
+  "facilitator" | "relayer" | "channel-account" | "x402-payee" | "mpp-service";
 
 export interface TollboothContract {
   checkReport?: CheckReport;
@@ -119,7 +123,7 @@ export interface ClassifiedPayment {
   reasons: [string, ...string[]];
 }
 /**
- * Known facilitator, relayer and channel-account addresses per network. Every entry must cite a source a reviewer can open.
+ * Known facilitator, relayer and channel-account addresses per network, plus known paid-API payees (x402 payTo, MPP recipient). Every entry must cite a source a reviewer can open.
  */
 export interface FacilitatorRegistry {
   $schema?: string;

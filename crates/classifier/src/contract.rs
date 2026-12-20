@@ -135,6 +135,8 @@ pub enum FacilitatorRole {
     Facilitator,
     Relayer,
     ChannelAccount,
+    X402Payee,
+    MppService,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

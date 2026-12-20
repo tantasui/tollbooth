@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://tollbooth.dev/schemas/facilitators.schema.json",
   "title": "FacilitatorRegistry",
-  "description": "Known facilitator, relayer and channel-account addresses per network. Every entry must cite a source a reviewer can open.",
+  "description": "Known facilitator, relayer and channel-account addresses per network, plus known paid-API payees (x402 payTo, MPP recipient). Every entry must cite a source a reviewer can open.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "networks"],
@@ -35,7 +35,8 @@
         "role": {
           "title": "FacilitatorRole",
           "type": "string",
-          "enum": ["facilitator", "relayer", "channel-account"]
+          "description": "facilitator: submits x402 settlements. relayer / channel-account: shared submit infrastructure that also carries non-x402 traffic. x402-payee: an x402 resource server's payTo. mpp-service: an MPP server's recipient.",
+          "enum": ["facilitator", "relayer", "channel-account", "x402-payee", "mpp-service"]
         },
         "address": { "$ref": "common.schema.json#/definitions/StellarAddress" },
         "source": {
