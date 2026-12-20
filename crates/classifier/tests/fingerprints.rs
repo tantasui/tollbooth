@@ -315,3 +315,15 @@ fn builtin_registry_entries_have_sources() {
         }
     }
 }
+
+#[test]
+fn self_signed_transfer_in_someone_elses_fee_bump_is_counted_not_labelled() {
+    let tx = fixture("recorded-fee-bump-self-transfer-pubnet");
+    let facts = decode(&tx, Network::Pubnet).expect("decodes");
+    let o = classify(&facts, &knowledge(), &NoLookup);
+    assert!(o.payment.is_none());
+    let s = o.sponsored.expect("counted");
+    assert!(s.fee_bump_only);
+    assert_eq!(s.payer, s.source);
+    assert_ne!(s.fee_source.as_deref(), Some(s.payer.as_str()));
+}

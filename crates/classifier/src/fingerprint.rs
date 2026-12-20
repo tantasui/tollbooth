@@ -89,6 +89,11 @@ pub struct SponsoredTransfer {
     pub payee: String,
     pub asset: String,
     pub amount: String,
+    /// True when the payer is the inner transaction source and only the fee
+    /// was paid by someone else (fee bump). Wallet fee sponsorship looks like
+    /// this; the x402 `exact` flow does not (the payer signs an auth entry).
+    /// Counted for candidates, never labelled.
+    pub fee_bump_only: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -350,13 +355,8 @@ fn charge(f: &TxFacts, k: &Knowledge) -> Outcome {
         a.address == payer
             && a.calls.first() == Some(&(call.contract.clone(), "transfer".to_owned()))
     });
-    if !paid_by_other || !payer_auth {
-        // The payer submitted it themselves: a normal transfer. (Unsponsored
-        // MPP charge in pull mode looks exactly like this; see methodology.)
-        return Outcome::none();
-    }
     let asset = asset_of(&call.contract, ev);
-    let sponsored = SponsoredTransfer {
+    let record = |fee_bump_only| SponsoredTransfer {
         tx_hash: f.tx_hash.clone(),
         ledger: f.ledger,
         closed_at: f.closed_at.clone(),
@@ -367,7 +367,21 @@ fn charge(f: &TxFacts, k: &Knowledge) -> Outcome {
         payee: payee.clone(),
         asset: asset.clone(),
         amount: amount.clone(),
+        fee_bump_only,
     };
+    if payer == f.source && f.fee_source.as_deref().is_some_and(|fs| fs != payer) {
+        // Self-signed transfer wrapped in someone else's fee bump.
+        return Outcome {
+            payment: None,
+            sponsored: Some(record(true)),
+        };
+    }
+    if !paid_by_other || !payer_auth {
+        // The payer submitted it themselves: a normal transfer. (Unsponsored
+        // MPP charge in pull mode looks exactly like this; see methodology.)
+        return Outcome::none();
+    }
+    let sponsored = record(false);
 
     let mut reasons = vec![
         format!("Single operation: transfer({payer} → {payee}, {amount}) on token {}.", call.contract),

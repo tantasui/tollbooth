@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS sponsored (
   closed_at TEXT NOT NULL, source TEXT NOT NULL, fee_source TEXT,
   submitter TEXT NOT NULL, payer TEXT NOT NULL, payee TEXT NOT NULL,
   asset TEXT NOT NULL, amount TEXT NOT NULL, labelled INTEGER NOT NULL,
+  fee_bump_only INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (network, tx_hash));
 CREATE TABLE IF NOT EXISTS cursors (
   network TEXT PRIMARY KEY, mode TEXT NOT NULL, cursor TEXT, last_ledger INTEGER NOT NULL);
@@ -49,10 +50,23 @@ CREATE TABLE IF NOT EXISTS wasm_cache (
   PRIMARY KEY (network, contract));
 ";
 
+/// Columns added after the first release of the schema.
+fn migrate(conn: &Connection) -> Result<()> {
+    let has: bool = conn
+        .prepare("SELECT 1 FROM pragma_table_info('sponsored') WHERE name='fee_bump_only'")
+        .and_then(|mut s| s.exists([]))
+        .map_err(e)?;
+    if !has {
+        conn.execute_batch("ALTER TABLE sponsored ADD COLUMN fee_bump_only INTEGER NOT NULL DEFAULT 0;").map_err(e)?;
+    }
+    Ok(())
+}
+
 impl Store {
     pub fn open(path: &str) -> Result<Self> {
         let conn = Connection::open(path).map_err(e)?;
         conn.execute_batch(SCHEMA).map_err(e)?;
+        migrate(&conn)?;
         Ok(Self { conn })
     }
 
@@ -94,7 +108,7 @@ impl Store {
     pub fn put_sponsored(&self, s: &SponsoredTransfer, labelled: bool) -> Result<()> {
         self.conn
             .execute(
-                "INSERT OR REPLACE INTO sponsored VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
+                "INSERT OR REPLACE INTO sponsored VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
                 params![
                     s.tx_hash,
                     net_str(s.network),
@@ -107,7 +121,8 @@ impl Store {
                     s.payee,
                     s.asset,
                     s.amount,
-                    labelled as i64
+                    labelled as i64,
+                    s.fee_bump_only as i64
                 ],
             )
             .map_err(e)?;
@@ -320,7 +335,7 @@ impl Store {
             .prepare(
                 "SELECT submitter, COUNT(*), COUNT(DISTINCT payer), COUNT(DISTINCT payee),
                         COUNT(DISTINCT source), SUM(labelled), MIN(closed_at), MAX(closed_at),
-                        GROUP_CONCAT(DISTINCT asset), MIN(tx_hash)
+                        GROUP_CONCAT(DISTINCT asset), MIN(tx_hash), SUM(fee_bump_only)
                  FROM sponsored WHERE network=?1 GROUP BY submitter HAVING COUNT(*) >= ?2
                  ORDER BY 2 DESC LIMIT 100",
             )
@@ -338,6 +353,7 @@ impl Store {
                     "lastSeen": r.get::<_, String>(7)?,
                     "assets": r.get::<_, String>(8)?,
                     "exampleTx": r.get::<_, String>(9)?,
+                    "feeBumpOnly": r.get::<_, i64>(10)?,
                 }))
             })
             .map_err(e)?;
