@@ -30,7 +30,9 @@ jobs:
       - name: npm package stages and packs
         run: |
           pnpm --filter @tollbooth/tester run pack:npm
-          cd packages/tester/npm && npm pack --dry-run
+          cd packages/tester/npm && npm pack --dry-run 2>&1 | tee pack.log
+          # npm silently rewrites or drops bad manifest fields (it once dropped every bin).
+          if grep -q "auto-corrected" pack.log; then echo "::error::npm auto-corrected package.json"; exit 1; fi
 
   rust:
     name: cargo fmt / clippy / test

@@ -74,7 +74,8 @@ const manifest = {
   description: "Test x402 and MPP paid endpoints on Stellar end to end: check the 402 challenge, pay on testnet, verify on-chain.",
   keywords: ["stellar", "x402", "mpp", "agent-payments", "soroban", "testing", "cli"],
   type: "module",
-  bin: { [NAME]: "./dist/cli.js", tollbooth: "./dist/cli.js", "stellar-tollbooth": "./dist/cli.js" },
+  // No "./" prefix: npm 12 drops bin entries written as "./dist/cli.js" at publish.
+  bin: { [NAME]: "dist/cli.js", tollbooth: "dist/cli.js", "stellar-tollbooth": "dist/cli.js" },
   main: "./dist/index.js",
   types: "./dist/index.d.ts",
   exports: { ".": { types: "./dist/index.d.ts", default: "./dist/index.js" } },
