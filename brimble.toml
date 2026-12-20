@@ -1,0 +1,17 @@
+#:schema https://brimble.io/schema/brimble.json
+# Hosting config for the web app on Brimble. Lists only this service; never put secret values here.
+
+[services.tollbooth]
+type = "web"
+
+# Build with the Dockerfile. Without this Brimble sees Cargo.toml and builds the Rust crate.
+[services.tollbooth.build]
+dockerfile = "Dockerfile"
+install = ""
+command = ""
+
+# An empty start command keeps the image's own CMD (`next start`).
+[services.tollbooth.deploy]
+start = ""
+port = 3000
+health = "/"
