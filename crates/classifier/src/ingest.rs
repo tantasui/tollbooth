@@ -49,6 +49,8 @@ pub struct IngestOpts {
     pub tokens: Vec<String>,
     /// Ledgers per getEvents window (shrinks on provider limits).
     pub event_window: u32,
+    /// Events mode: also look for one-way-channel `open` / `close` events.
+    pub channels: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
@@ -256,13 +258,26 @@ fn events<R: Rpc>(
     r: &mut IngestReport,
 ) -> Result<(), String> {
     let payees = watch_list(k, o);
-    if payees.is_empty() {
+    if payees.is_empty() && !o.channels {
         return Err("events mode needs payees to watch: none in the registry for this network; pass --watch G…".into());
     }
     let transfer = symbol_topic("transfer")?;
-    // One filter per payee: ["transfer", *, <payee>, **]. getEvents allows
-    // up to 5 topic filters per filter object.
-    let mut topic_sets: Vec<Vec<Vec<String>>> = Vec::new();
+    // (contract ids, topic filters). One filter per payee:
+    // ["transfer", *, <payee>, **] on the watched tokens. getEvents allows up
+    // to 5 topic filters per filter object.
+    let mut topic_sets: Vec<(Vec<String>, Vec<Vec<String>>)> = Vec::new();
+    if o.channels {
+        // The one-way-channel contract emits `open` from its constructor and
+        // `close` from close()/close_start(); any contract may emit events
+        // with these names, so hits are only candidates for the fingerprints.
+        topic_sets.push((
+            Vec::new(),
+            vec![
+                vec![symbol_topic("open")?, "**".into()],
+                vec![symbol_topic("close")?, "**".into()],
+            ],
+        ));
+    }
     for chunk in payees.chunks(5) {
         let mut ts = Vec::new();
         for p in chunk {
@@ -273,7 +288,7 @@ fn events<R: Rpc>(
                 "**".into(),
             ]);
         }
-        topic_sets.push(ts);
+        topic_sets.push((o.tokens.clone(), ts));
     }
     let from = match (o.from, store.cursor(o.network, "events")?) {
         (Some(l), _) => l,
@@ -296,10 +311,10 @@ fn events<R: Rpc>(
         }
         let e = (s + window).min(end);
         let mut ok = true;
-        for topics in &topic_sets {
+        for (contract_ids, topics) in &topic_sets {
             let mut cursor: Option<String> = None;
             loop {
-                match rpc.get_events(s, e, &o.tokens, topics, cursor.as_deref(), 1000) {
+                match rpc.get_events(s, e, contract_ids, topics, cursor.as_deref(), 1000) {
                     Ok(page) => {
                         r.pages += 1;
                         let n = page.events.len();

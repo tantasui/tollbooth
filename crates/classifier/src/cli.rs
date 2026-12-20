@@ -18,7 +18,7 @@ pub struct Args {
     pub positional: Vec<String>,
 }
 
-const BOOL_FLAGS: &[&str] = &["hubble"];
+const BOOL_FLAGS: &[&str] = &["hubble", "no-channels"];
 
 impl Args {
     pub fn parse(raw: &[String]) -> Result<Self, String> {
@@ -211,6 +211,7 @@ pub fn ingest(a: &Args) -> Result<(), String> {
         watch: a.all("watch"),
         tokens,
         event_window: a.num("event-window")?.unwrap_or(2000),
+        channels: a.get("no-channels").is_none(),
     };
     let r = run_ingest(&rpc, &store, &k, &opts, &now())?;
     print_json(&r)

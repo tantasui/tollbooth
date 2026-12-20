@@ -206,7 +206,11 @@ impl Rpc for HttpRpc {
         cursor: Option<&str>,
         limit: u32,
     ) -> Result<EventPage, RpcError> {
-        let filters = json!([{"type": "contract", "contractIds": contract_ids, "topics": topics}]);
+        let mut filter = json!({"type": "contract", "topics": topics});
+        if !contract_ids.is_empty() {
+            filter["contractIds"] = json!(contract_ids);
+        }
+        let filters = json!([filter]);
         let params = match cursor {
             Some(c) => json!({"filters": filters, "pagination": {"cursor": c, "limit": limit}}),
             None => {
