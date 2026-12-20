@@ -1,5 +1,7 @@
+import { lookup as lookupCb, type LookupAddress, type LookupOptions } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { Agent, fetch as undiciFetch } from "undici";
 
 /**
  * The web app fetches user-supplied URLs server-side, so it refuses private, loopback and
@@ -41,8 +43,46 @@ export function isPrivate(ip: string): boolean {
   );
 }
 
-/** Fetch that refuses redirects (the tester already uses redirect: "manual"). */
-export const guardedFetch: typeof fetch = (input, init) => fetch(input, { ...init, redirect: "manual" });
+type LookupCallback = (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void;
+
+/**
+ * DNS lookup for outgoing connections that refuses private addresses. It runs inside the
+ * connection itself, so the address checked is the address connected to: a host that answers
+ * public to `assertPublicUrl` and private a moment later (DNS rebinding) is still refused.
+ */
+export function publicOnlyLookup(hostname: string, options: LookupOptions, callback: LookupCallback): void {
+  lookupCb(hostname, { ...options, all: true }, (err, addrs) => {
+    if (err) return callback(err, []);
+    const bad = addrs.find((a) => isPrivate(a.address));
+    if (bad || addrs.length === 0) {
+      const e: NodeJS.ErrnoException = new Error(`${hostname} resolves to a private address (${bad?.address ?? "none"}); refused.`);
+      e.code = "EPRIVATE";
+      return callback(e, []);
+    }
+    if (options.all) return callback(null, addrs);
+    callback(null, addrs[0]!.address, addrs[0]!.family);
+  });
+}
+
+const publicAgent = new Agent({ connect: { lookup: publicOnlyLookup } });
+
+/**
+ * Fetch for user-supplied targets: no redirects (the tester already uses redirect: "manual"),
+ * and every connection, not only the first URL, must go to a public address.
+ */
+export const guardedFetch: typeof fetch = async (input, init) => {
+  if (process.env.TOLLBOOTH_WEB_ALLOW_PRIVATE === "1") return fetch(input, { ...init, redirect: "manual" });
+  const url = new URL(input instanceof Request ? input.url : String(input));
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  // IP literals never reach the DNS lookup, so check them here.
+  if (isIP(host) && isPrivate(host)) throw new TypeError(`fetch failed: ${host} is a private address; refused.`);
+  // undici's own fetch with its Agent; its Response type differs from the DOM one only nominally.
+  return (await undiciFetch(input as Parameters<typeof undiciFetch>[0], {
+    ...(init as Parameters<typeof undiciFetch>[1]),
+    redirect: "manual",
+    dispatcher: publicAgent,
+  })) as unknown as Response;
+};
 
 /** Very small in-memory rate limiter for the pay button (per process). */
 const hits = new Map<string, number[]>();

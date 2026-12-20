@@ -11,10 +11,11 @@
   },
   "dependencies": {
     "@tollbooth/shared": "workspace:*",
+    "@tollbooth/tester": "workspace:*",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@tollbooth/tester": "workspace:*"
+    "undici": "^7.30.5"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

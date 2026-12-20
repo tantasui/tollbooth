@@ -210,7 +210,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Tester: output, `--ci`, `validate` | ✅ Done | Terminal, JSON, Markdown, exit codes. |
 | Tester: scoring | ✅ Done | pass 1, warn 0.5, fail 0, skip not counted; any fail caps at 49. |
 | GitHub Action (`action.yml`) | 🟡 Mock-tested | Self-test workflow runs it against the mock server; not yet run in GitHub Actions against a live endpoint. |
-| Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100); share links; SSRF guard refuses private/metadata hosts. |
+| Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100); share links; SSRF guard refuses private/metadata hosts, checked again at connect time on every request (DNS rebinding). |
 | Web `/explorer` | ✅ Real data, recorded | Headline numbers, daily chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. |
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
 | Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. Run on testnet and mainnet (results above). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
@@ -234,7 +234,9 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 - **Stellar's MPP demo** uses a factory-based session request that no published package
   defines; `check` warns and checks its fields, and `pay` doesn't support it.
 - The web tester doesn't call a facilitator's `/supported` (the CLI does with `--facilitator`).
-- The web SSRF guard checks DNS once before fetching; it doesn't pin the resolved IP.
+- The web SSRF guard checks every connection's own DNS answer, so DNS rebinding is refused, but
+  those requests connect directly: on a host whose outbound traffic must go through an HTTP
+  proxy, the web checker can't reach targets.
 - **Explorer coverage is narrow.** Stellar RPC keeps ~7 days. A full `scan` of mainnet runs
   at about 1 ledger per second here, so mainnet was scanned for 240 ledgers (plus ~1 450 in
   an unlogged run), and the 7-day window only through watched payees and channel events.
