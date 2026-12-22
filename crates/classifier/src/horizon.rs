@@ -18,8 +18,50 @@ pub fn default_horizon(n: Network) -> &'static str {
     }
 }
 
-/// `GET /transactions/<hash>`; `None` if Horizon has no such transaction.
+/// Attempts per Horizon request. A full-history backfill makes one request per payment, so
+/// on a busy payee a single stalled request would otherwise fail the whole run.
+const ATTEMPTS: u32 = 4;
+
+/// Whether an error is worth retrying: timeouts, connection errors, HTTP 429 and 5xx. Other
+/// 4xx answers will not change on a retry.
+fn retryable(e: &RpcError) -> bool {
+    match e.0.split_once("HTTP ") {
+        Some((_, rest)) => rest.starts_with("429") || rest.starts_with('5'),
+        None => true,
+    }
+}
+
+/// Run `f` up to `attempts` times, calling `wait(n)` before retry `n` (1-based).
+fn retry_with<T>(
+    attempts: u32,
+    mut f: impl FnMut() -> Result<T, RpcError>,
+    wait: impl Fn(u32),
+) -> Result<T, RpcError> {
+    let mut n = 1;
+    loop {
+        match f() {
+            Err(e) if n < attempts && retryable(&e) => {
+                wait(n);
+                n += 1;
+            }
+            r => return r,
+        }
+    }
+}
+
+fn retry<T>(f: impl FnMut() -> Result<T, RpcError>) -> Result<T, RpcError> {
+    retry_with(ATTEMPTS, f, |n| {
+        std::thread::sleep(std::time::Duration::from_secs(5 * u64::from(n)))
+    })
+}
+
+/// `GET /transactions/<hash>`; `None` if Horizon has no such transaction. Retries
+/// transient failures.
 pub fn get_transaction(base: &str, hash: &str) -> Result<Option<RpcTx>, RpcError> {
+    retry(|| get_transaction_once(base, hash))
+}
+
+fn get_transaction_once(base: &str, hash: &str) -> Result<Option<RpcTx>, RpcError> {
     let url = format!("{}/transactions/{hash}", base.trim_end_matches('/'));
     let resp = http_agent()?
         .get(&url)
@@ -55,6 +97,20 @@ pub struct HttpHorizon {
 
 impl HorizonSource for HttpHorizon {
     fn payments_page(&self, account: &str, cursor: Option<&str>) -> Result<Vec<Value>, RpcError> {
+        retry(|| self.payments_page_once(account, cursor))
+    }
+
+    fn transaction(&self, hash: &str) -> Result<Option<RpcTx>, RpcError> {
+        get_transaction(&self.base, hash)
+    }
+}
+
+impl HttpHorizon {
+    fn payments_page_once(
+        &self,
+        account: &str,
+        cursor: Option<&str>,
+    ) -> Result<Vec<Value>, RpcError> {
         let mut url = format!(
             "{}/accounts/{account}/payments?order=asc&limit=200",
             self.base.trim_end_matches('/')
@@ -83,10 +139,6 @@ impl HorizonSource for HttpHorizon {
             .and_then(Value::as_array)
             .cloned()
             .unwrap_or_default())
-    }
-
-    fn transaction(&self, hash: &str) -> Result<Option<RpcTx>, RpcError> {
-        get_transaction(&self.base, hash)
     }
 }
 
@@ -204,5 +256,58 @@ mod tests {
         assert_eq!(v["envelopeXdr"], "AAAA");
         assert!(tx.result_meta_xdr.is_none());
         assert!(from_horizon(&serde_json::json!({"ledger": 1, "successful": true})).is_err());
+    }
+}
+
+#[cfg(test)]
+mod retry_tests {
+    use super::*;
+    use std::cell::Cell;
+
+    #[test]
+    fn retries_transient_errors_then_succeeds() {
+        let calls = Cell::new(0);
+        let waits = Cell::new(0);
+        let r = retry_with(
+            4,
+            || {
+                calls.set(calls.get() + 1);
+                match calls.get() {
+                    1 => Err(RpcError("horizon: timeout: global".into())),
+                    2 => Err(RpcError("horizon: HTTP 503: {}".into())),
+                    _ => Ok(7),
+                }
+            },
+            |_| waits.set(waits.get() + 1),
+        );
+        assert_eq!(r.expect("third call succeeds"), 7);
+        assert_eq!((calls.get(), waits.get()), (3, 2));
+    }
+
+    #[test]
+    fn does_not_retry_a_client_error_and_stops_after_the_last_attempt() {
+        let calls = Cell::new(0);
+        let r: Result<(), _> = retry_with(
+            4,
+            || {
+                calls.set(calls.get() + 1);
+                Err(RpcError("horizon: HTTP 400: bad cursor".into()))
+            },
+            |_| {},
+        );
+        assert!(r.is_err());
+        assert_eq!(calls.get(), 1);
+
+        calls.set(0);
+        let r: Result<(), _> = retry_with(
+            3,
+            || {
+                calls.set(calls.get() + 1);
+                Err(RpcError("horizon: HTTP 429: slow down".into()))
+            },
+            |_| {},
+        );
+        assert!(r.is_err());
+        assert_eq!(calls.get(), 3);
     }
 }
