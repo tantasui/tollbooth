@@ -41,7 +41,8 @@ CREATE TABLE IF NOT EXISTS sponsored (
   fee_bump_only INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (network, tx_hash));
 CREATE TABLE IF NOT EXISTS cursors (
-  network TEXT PRIMARY KEY, mode TEXT NOT NULL, cursor TEXT, last_ledger INTEGER NOT NULL);
+  network TEXT NOT NULL, mode TEXT NOT NULL, cursor TEXT, last_ledger INTEGER NOT NULL,
+  PRIMARY KEY (network, mode));
 CREATE TABLE IF NOT EXISTS scans (
   network TEXT NOT NULL, mode TEXT NOT NULL, from_ledger INTEGER NOT NULL,
   to_ledger INTEGER NOT NULL, txs_seen INTEGER NOT NULL, at TEXT NOT NULL);
@@ -59,6 +60,25 @@ fn migrate(conn: &Connection) -> Result<()> {
     if !has {
         conn.execute_batch(
             "ALTER TABLE sponsored ADD COLUMN fee_bump_only INTEGER NOT NULL DEFAULT 0;",
+        )
+        .map_err(e)?;
+    }
+    // The first schema keyed cursors by network alone, so an events run and a scan run on the
+    // same network overwrote each other's position. Re-key by (network, mode), keeping the rows.
+    let keyed_by_network_only: bool = conn
+        .prepare("SELECT 1 FROM pragma_table_info('cursors') WHERE name='mode' AND pk=0")
+        .and_then(|mut s| s.exists([]))
+        .map_err(e)?;
+    if keyed_by_network_only {
+        conn.execute_batch(
+            "BEGIN;
+             ALTER TABLE cursors RENAME TO cursors_old;
+             CREATE TABLE cursors (
+               network TEXT NOT NULL, mode TEXT NOT NULL, cursor TEXT, last_ledger INTEGER NOT NULL,
+               PRIMARY KEY (network, mode));
+             INSERT INTO cursors SELECT network, mode, cursor, last_ledger FROM cursors_old;
+             DROP TABLE cursors_old;
+             COMMIT;",
         )
         .map_err(e)?;
     }
@@ -411,5 +431,55 @@ fn sql_json(v: rusqlite::types::Value) -> Value {
         V::Real(f) => json!(f),
         V::Text(s) => json!(s),
         V::Blob(b) => json!(hex::encode(b)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn events_and_scan_keep_their_own_cursor() {
+        let s = Store::memory().expect("store");
+        s.set_cursor(Network::Pubnet, "events", None, 100)
+            .expect("set");
+        s.set_cursor(Network::Pubnet, "scan", Some("c1"), 200)
+            .expect("set");
+        assert_eq!(
+            s.cursor(Network::Pubnet, "events").expect("get"),
+            Some((None, 100))
+        );
+        assert_eq!(
+            s.cursor(Network::Pubnet, "scan").expect("get"),
+            Some((Some("c1".to_owned()), 200))
+        );
+    }
+
+    #[test]
+    fn migrates_cursors_keyed_by_network_only() {
+        let dir = std::env::temp_dir().join(format!("tollbooth-mig-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        let path = dir.join("old.sqlite");
+        let _ = std::fs::remove_file(&path);
+        {
+            let c = Connection::open(&path).expect("open");
+            c.execute_batch(
+                "CREATE TABLE cursors (network TEXT PRIMARY KEY, mode TEXT NOT NULL, cursor TEXT, last_ledger INTEGER NOT NULL);
+                 INSERT INTO cursors VALUES ('stellar:pubnet','events',NULL,42);",
+            )
+            .expect("old schema");
+        }
+        let s = Store::open(path.to_str().expect("utf8")).expect("store");
+        assert_eq!(
+            s.cursor(Network::Pubnet, "events").expect("get"),
+            Some((None, 42))
+        );
+        s.set_cursor(Network::Pubnet, "scan", None, 7).expect("set");
+        assert_eq!(
+            s.cursor(Network::Pubnet, "events").expect("get"),
+            Some((None, 42))
+        );
+        drop(s);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
