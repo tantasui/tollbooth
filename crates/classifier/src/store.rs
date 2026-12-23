@@ -319,8 +319,7 @@ impl Store {
         }
         sql.push_str(&format!(
             " ORDER BY ledger DESC, tx_hash LIMIT {} OFFSET {}",
-            f.limit.min(500),
-            f.offset
+            f.limit, f.offset
         ));
         let mut st = self.conn.prepare(&sql).map_err(e)?;
         let it = st
@@ -437,6 +436,19 @@ fn sql_json(v: rusqlite::types::Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn api_and_mcp_cap_the_page_size_but_the_store_does_not() {
+        let q = |l: &str| vec![("limit".to_owned(), l.to_owned())];
+        let capped = crate::api::filter_from(&q("5000")).expect("filter");
+        assert_eq!(capped.limit, 500);
+        assert_eq!(crate::api::filter_from(&q("20")).expect("filter").limit, 20);
+        // `export` builds its filter directly, so a large limit reaches the SQL unchanged.
+        let s = Store::memory().expect("store");
+        let mut f = PaymentFilter::new(Network::Pubnet);
+        f.limit = 20_000;
+        assert!(s.payments(&f).expect("query").is_empty());
+    }
 
     #[test]
     fn events_and_scan_keep_their_own_cursor() {

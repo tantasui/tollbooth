@@ -313,7 +313,7 @@ pub fn export(a: &Args) -> Result<(), String> {
     let store = db(a)?;
     let n = a.network()?;
     let mut f = crate::store::PaymentFilter::new(n);
-    f.limit = a.num("limit")?.unwrap_or(500);
+    f.limit = a.num("limit")?.unwrap_or(u32::MAX);
     let payments = store.payments(&f)?;
     let stats = store.stats(n, "low")?;
     print_json(&serde_json::json!({

@@ -68,7 +68,11 @@ pub fn filter_from(q: &[(String, String)]) -> Result<PaymentFilter, String> {
     f.asset = opt("asset");
     f.day = opt("day");
     if let Some(l) = get(q, "limit") {
-        f.limit = l.parse().map_err(|_| "limit must be a number")?;
+        // Capped here, not in the store, so `export` can write a complete snapshot.
+        f.limit = l
+            .parse::<u32>()
+            .map_err(|_| "limit must be a number")?
+            .min(500);
     }
     if let Some(o) = get(q, "offset") {
         f.offset = o.parse().map_err(|_| "offset must be a number")?;
