@@ -33,15 +33,16 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # Puts pnpm on PATH: the root postinstall calls `pnpm`, which `corepack pnpm` alone lacks.
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - name: Build the tester
-        env:
-          COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
         run: |
-          corepack pnpm install --frozen-lockfile --filter @tollbooth/tester...
-          corepack pnpm --filter @tollbooth/tester... build
+          pnpm install --frozen-lockfile --filter @tollbooth/tester...
+          pnpm --filter @tollbooth/tester... build
       - name: Run the canary
         id: run
         env:
