@@ -1,0 +1,107 @@
+name: Explorer index
+
+# Keeps the explorer's recorded snapshots current. Every 6 hours, for pubnet and testnet:
+#   - `ingest --mode events` resumes from the stored cursor, so consecutive runs read every
+#     ledger the RPC holds (its window is ~7 days; a pause longer than that leaves a gap);
+#   - on mainnet, `ingest --mode horizon` re-reads the whole history of transfers to the
+#     registry's payees (testnet's demo payee has too many for that).
+# Then it exports each network and, through .github/scripts/explorer-snapshot.mjs, commits the
+# snapshot when payments changed or the committed one is a day old. The push redeploys the site.
+#
+# The SQLite database (cursors, coverage, sponsored transfers, the one-off scans that seeded
+# it) lives as the asset explorer.sqlite on the `explorer-db` release, and is uploaded back
+# after every run. If it is missing the run fails rather than start from nothing, because a
+# fresh database cannot re-read ledgers that have left the RPC's window.
+on:
+  schedule:
+    - cron: "29 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: explorer-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Build the classifier
+        run: cargo build --release --locked -p tollbooth-classifier
+      - name: Fetch the database
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download explorer-db --pattern explorer.sqlite --dir "$RUNNER_TEMP"
+      - name: Ingest and export
+        id: ingest
+        run: |
+          bin=target/release/tollbooth-classify
+          db="$RUNNER_TEMP/explorer.sqlite"
+          failed=""
+          summary=""
+          for n in pubnet testnet; do
+            ok=1
+            # Horizon re-reads a payee's whole history each run. Mainnet's registered payees have
+            # under a hundred transfers; the testnet demo payee has thousands, too many to fetch
+            # one by one every 6 hours, so testnet relies on the events pass alone.
+            if [ "$n" = pubnet ]; then modes="events horizon"; else modes="events"; fi
+            for mode in $modes; do
+              echo "::group::$n $mode"
+              if ! "$bin" ingest --network "$n" --mode "$mode" --db "$db" --max-pages 2000; then
+                ok=0; failed="$failed $n/$mode"
+              fi
+              echo "::endgroup::"
+            done
+            [ "$ok" = 1 ] || continue
+            snap="shared/fixtures/explorer/recorded-$n-snapshot.json"
+            fresh="$RUNNER_TEMP/$n.json"
+            "$bin" export --network "$n" --db "$db" > "$fresh"
+            set +e
+            verdict=$(node .github/scripts/explorer-snapshot.mjs "$snap" "$fresh")
+            code=$?
+            set -e
+            echo "$n: $verdict"
+            summary="$summary- $n: $verdict"$'\n'
+            case $code in
+              0) cp "$fresh" "$snap" ;;
+              3) ;;
+              *) failed="$failed $n/snapshot" ;;
+            esac
+          done
+          printf '### Explorer index\n\n%s' "$summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "failed=${failed# }" >> "$GITHUB_OUTPUT"
+      - name: Upload the database
+        if: always() && steps.ingest.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload explorer-db "$RUNNER_TEMP/explorer.sqlite" --clobber
+      - name: Commit changed snapshots
+        run: |
+          git add shared/fixtures/explorer/*.json
+          if git diff --cached --quiet; then echo "No snapshot changed."; exit 0; fi
+          counts=$(for n in pubnet testnet; do
+            printf '%s %s, ' "$(node -p "require('./shared/fixtures/explorer/recorded-$n-snapshot.json').payments.length")" "$n"
+          done)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "explorer: refresh snapshots (${counts%, } payments)" \
+            -m "Scheduled run of .github/workflows/explorer-index.yml: ingest --mode events and --mode horizon, then export. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          for attempt in 1 2 3; do
+            git pull --rebase --quiet origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
+      - name: Fail the run if a step failed
+        if: steps.ingest.outputs.failed != ''
+        run: |
+          echo "::error::failed: ${{ steps.ingest.outputs.failed }}"
+          exit 1

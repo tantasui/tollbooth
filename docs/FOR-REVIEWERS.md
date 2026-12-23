@@ -34,8 +34,9 @@ USDC (no captcha), then `pay <url> --max 0.05`.
 
 ## 4. Mainnet payments, found by fingerprint (2 minutes)
 
-[tollbooth.brimble.app/explorer](https://tollbooth.brimble.app/explorer) shows **79 x402
-payments on mainnet** (March to December 2026, 16 payers). Click any row's "Why we think this
+[tollbooth.brimble.app/explorer](https://tollbooth.brimble.app/explorer) shows **85 x402
+payments on mainnet** (March to December 2026, 19 payers, as of 22 Dec; re-indexed every 6
+hours, so you may see more). Click any row's "Why we think this
 is x402" for the reasons, then open the transaction on stellar.expert and compare. Ground
 truth: Nirium publishes its own list of 43 mainnet x402 payments
 ([EVIDENCE.md](https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md)); the explorer
