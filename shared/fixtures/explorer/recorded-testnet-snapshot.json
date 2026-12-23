@@ -1,10 +1,598 @@
 {
-  "generatedAt": "2026-12-23T00:43:47Z",
+  "generatedAt": "2026-12-23T14:09:54Z",
   "network": "stellar:testnet",
   "payments": [
     {
       "amount": "100000",
-      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T13:06:33Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6401507,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "GBSDRE6RFQ2ITDS2RL5WS5KR5JU2SW2LSBGCPBOC4WHHARXYVPX5LAPP",
+      "reasons": [
+        "Single operation: transfer(GBSDRE6RFQ2ITDS2RL5WS5KR5JU2SW2LSBGCPBOC4WHHARXYVPX5LAPP → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer GBSDRE6RFQ2ITDS2RL5WS5KR5JU2SW2LSBGCPBOC4WHHARXYVPX5LAPP authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GDS55JGUTDAH43XQRQGYK5NTDIO57HFA5OP6EOQ3AZ2E3GG634A2ZD5L (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "e937f630685aa66a48f3102ac0e4204424fb291c3e38eba5fe89ffaca630bb06"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T08:24:08Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6398118,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CD6RLJK6255Y3FQ2EVH2JGFMRCBJDVMCOI3TWMMLL3R7FU4FT33STMRZ",
+      "reasons": [
+        "Single operation: transfer(CD6RLJK6255Y3FQ2EVH2JGFMRCBJDVMCOI3TWMMLL3R7FU4FT33STMRZ → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CD6RLJK6255Y3FQ2EVH2JGFMRCBJDVMCOI3TWMMLL3R7FU4FT33STMRZ authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GDHLKVBQYF72CGD6C5G6S7L63SV7LPSDZL273IAYXS3IXI2WQYD5O222 (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "57266a560c784623e47fc3209220e4ed3aa31bc90575f6d2871a836725a0221d"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T08:23:58Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6398116,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CD6RLJK6255Y3FQ2EVH2JGFMRCBJDVMCOI3TWMMLL3R7FU4FT33STMRZ",
+      "reasons": [
+        "Single operation: transfer(CD6RLJK6255Y3FQ2EVH2JGFMRCBJDVMCOI3TWMMLL3R7FU4FT33STMRZ → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CD6RLJK6255Y3FQ2EVH2JGFMRCBJDVMCOI3TWMMLL3R7FU4FT33STMRZ authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GCIGDULMH3ZZBZUPKZF4UQ2IK4CCJV6VINBNHVWY24IHKRFLS6MOB7TP (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "42d04301e2efd3c42c8f429e6a468498e41a27e7fb69bb3676607a5e8495191f"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:50:33Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397715,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CAT2ULWKWF22R3WOD2XXWT6MXBLDGN3JHYVWNHKDEM6NZ4AA3VQPFBL7",
+      "reasons": [
+        "Single operation: transfer(CAT2ULWKWF22R3WOD2XXWT6MXBLDGN3JHYVWNHKDEM6NZ4AA3VQPFBL7 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CAT2ULWKWF22R3WOD2XXWT6MXBLDGN3JHYVWNHKDEM6NZ4AA3VQPFBL7 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GBDLKXPSAZEZQLEIINKZCEEJSUQTCHDVLSHISELYLB3IGBD7FSXF3NEM (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "e168aef452bf1dd0faa55c5a08e192cfffbab712d55757236d4511bf4b933c97"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:50:23Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397713,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CAT2ULWKWF22R3WOD2XXWT6MXBLDGN3JHYVWNHKDEM6NZ4AA3VQPFBL7",
+      "reasons": [
+        "Single operation: transfer(CAT2ULWKWF22R3WOD2XXWT6MXBLDGN3JHYVWNHKDEM6NZ4AA3VQPFBL7 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CAT2ULWKWF22R3WOD2XXWT6MXBLDGN3JHYVWNHKDEM6NZ4AA3VQPFBL7 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GANT3ZEYIYFGTSU3U3AE3BOZQVGE4TAJA6WA2KRY22NREBBGPYM6SAFC (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "34d2e133e0c3343c49cb76930b7a2c599d5f98a26a83db054934d1d33bd403a9"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:48:58Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397696,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CBRBL3RQRH3MTBWQZZEGMLY3CDXGB72BP6UNM3OEWUTJ7FWXANDGKR23",
+      "reasons": [
+        "Single operation: transfer(CBRBL3RQRH3MTBWQZZEGMLY3CDXGB72BP6UNM3OEWUTJ7FWXANDGKR23 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CBRBL3RQRH3MTBWQZZEGMLY3CDXGB72BP6UNM3OEWUTJ7FWXANDGKR23 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GBXP6AVH7ZCYCE4WZPR3SMMPGGFHIO3BRP62OP6TFRPKG7QI6EUGBCF5 (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "9cef2a2ef97d144ffae176b22b1215e02af6c58ec0da3ad7be772b0ea65e2d04"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:48:48Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397694,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CBRBL3RQRH3MTBWQZZEGMLY3CDXGB72BP6UNM3OEWUTJ7FWXANDGKR23",
+      "reasons": [
+        "Single operation: transfer(CBRBL3RQRH3MTBWQZZEGMLY3CDXGB72BP6UNM3OEWUTJ7FWXANDGKR23 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CBRBL3RQRH3MTBWQZZEGMLY3CDXGB72BP6UNM3OEWUTJ7FWXANDGKR23 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GCCI6YZZ4DULTBYLTUW4WC3UGSGBUXDDEWUKQ252Y5ZTAUR5IEZNDFH6 (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "a8f95cb1c20e0f6646091012defbe010149c74c60e982214d8a255b599fcebba"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:38:23Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397569,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CCX6LSP4KJMRWNWVXTKWGOODCQRR77QF6U7SZ2CGUYSCSADDVXVPZZV4",
+      "reasons": [
+        "Single operation: transfer(CCX6LSP4KJMRWNWVXTKWGOODCQRR77QF6U7SZ2CGUYSCSADDVXVPZZV4 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CCX6LSP4KJMRWNWVXTKWGOODCQRR77QF6U7SZ2CGUYSCSADDVXVPZZV4 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GBFNXNHFNBC726KODGY3AZJS7LLSE5L4SH6NZCX2TJ6LQIPF2MTWPWMU (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "3c6bd27c175cbe3c5bd15f2257df7406c5f99e2b0552413bce1b2c3361eb0ccb"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:38:13Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397567,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CCX6LSP4KJMRWNWVXTKWGOODCQRR77QF6U7SZ2CGUYSCSADDVXVPZZV4",
+      "reasons": [
+        "Single operation: transfer(CCX6LSP4KJMRWNWVXTKWGOODCQRR77QF6U7SZ2CGUYSCSADDVXVPZZV4 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CCX6LSP4KJMRWNWVXTKWGOODCQRR77QF6U7SZ2CGUYSCSADDVXVPZZV4 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GBVFYFYWCPXGPQ522S6EWFHULLKXM4TMLRCRLY4MOYXZYGC7RE5UTLJO (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "f36665399acc11ee1a8954121ab7b9952db389a9a055e61e95688a2d040060d7"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:33:33Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397511,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDOEAAGQBPU7OI74O2D5Z3ZYQLN2N3JTHBGUKNGG32OJZRA7SFGFIGKF",
+      "reasons": [
+        "Single operation: transfer(CDOEAAGQBPU7OI74O2D5Z3ZYQLN2N3JTHBGUKNGG32OJZRA7SFGFIGKF → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDOEAAGQBPU7OI74O2D5Z3ZYQLN2N3JTHBGUKNGG32OJZRA7SFGFIGKF authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GASPBKBEJM3IVZ3WEQLFUHKCYMW52XCLLNSBDW4TSPIWKMDPBRPJGYOU (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "9b1a6193b8bbc2632d8c72ae25b48efbdc14378e08aab7bdddaa4275a6f75ac3"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:33:18Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397508,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDOEAAGQBPU7OI74O2D5Z3ZYQLN2N3JTHBGUKNGG32OJZRA7SFGFIGKF",
+      "reasons": [
+        "Single operation: transfer(CDOEAAGQBPU7OI74O2D5Z3ZYQLN2N3JTHBGUKNGG32OJZRA7SFGFIGKF → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDOEAAGQBPU7OI74O2D5Z3ZYQLN2N3JTHBGUKNGG32OJZRA7SFGFIGKF authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GA63JVB4ZXFELKSO32CA7GGLYNDCGPMZH63DZBXLR3374K7WQH2MGQEV (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "e51664635adfe88345551b2b86f89f08db179f2a92d673c256dd16d88d10495e"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:31:53Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397491,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CAFJNB26FP7T4NDFAQ5RX6TU364XHIBTZ3HBRAQH3OESZKBQTZSSQNV6",
+      "reasons": [
+        "Single operation: transfer(CAFJNB26FP7T4NDFAQ5RX6TU364XHIBTZ3HBRAQH3OESZKBQTZSSQNV6 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CAFJNB26FP7T4NDFAQ5RX6TU364XHIBTZ3HBRAQH3OESZKBQTZSSQNV6 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GDWG3XXPCRPVCLEVXLMKE2K524STW3SXTERGHG6WZZS5L4NVYGT66CFG (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "3f4561068dfec183617191a0fca769d37b7161f5789882ea777b7e38f56c250e"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T07:31:43Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6397489,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CAFJNB26FP7T4NDFAQ5RX6TU364XHIBTZ3HBRAQH3OESZKBQTZSSQNV6",
+      "reasons": [
+        "Single operation: transfer(CAFJNB26FP7T4NDFAQ5RX6TU364XHIBTZ3HBRAQH3OESZKBQTZSSQNV6 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CAFJNB26FP7T4NDFAQ5RX6TU364XHIBTZ3HBRAQH3OESZKBQTZSSQNV6 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GCCDWGBWQJDI547BKHLL6C6DG7QOXGBZIXZHIZZLAXA2EYXA47PRNDZU (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "436bf65295d6fd7db6104c814f8b7fb50410283ede57a8c24dd414a24da94899"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T06:28:33Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6396731,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDWRGLTF6UVLIOWG2QTXGG2RICPSVACBJSADBSFU77S7RAP2BKTAK6B6",
+      "reasons": [
+        "Single operation: transfer(CDWRGLTF6UVLIOWG2QTXGG2RICPSVACBJSADBSFU77S7RAP2BKTAK6B6 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDWRGLTF6UVLIOWG2QTXGG2RICPSVACBJSADBSFU77S7RAP2BKTAK6B6 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GAPOCDHJSUKRGQXQPFHVX3D47HHWHIGKER77DICYVAWH2ZRJY4ARBAYY (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "9632502e9d32260ad8fd8792abd8206c1888474b8c909a0b8425303b93783a7d"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T06:28:18Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6396728,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDWRGLTF6UVLIOWG2QTXGG2RICPSVACBJSADBSFU77S7RAP2BKTAK6B6",
+      "reasons": [
+        "Single operation: transfer(CDWRGLTF6UVLIOWG2QTXGG2RICPSVACBJSADBSFU77S7RAP2BKTAK6B6 → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDWRGLTF6UVLIOWG2QTXGG2RICPSVACBJSADBSFU77S7RAP2BKTAK6B6 authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GBKDL6ZOWLBYFFMWP5NL22HDQ7SR4WCZ5PY3LVOYLKNQJ5BF3WGJAZSS (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "1da4c10850417a0d3369c16a03c26ba0e06f1efcee8b46cbbefc009dea509840"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T06:07:18Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6396476,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CCPOM2D57OHRFCGDWMDWIFI27G4ILFN5DL4IFUWPWXDGLWIZ4PWXQSDG",
+      "reasons": [
+        "Single operation: transfer(CCPOM2D57OHRFCGDWMDWIFI27G4ILFN5DL4IFUWPWXDGLWIZ4PWXQSDG → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CCPOM2D57OHRFCGDWMDWIFI27G4ILFN5DL4IFUWPWXDGLWIZ4PWXQSDG authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GBVZMLMPBXLIOMHWC5AYPIYZJHXAV56CFL3H4O5WFZMKXOYVRETMMUMA (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "73dbfa9b3f7d7959e8e1e3be127a3306767e1c2717cfc8cd4c208e0b2ecc9c76"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T06:07:08Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6396474,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CCPOM2D57OHRFCGDWMDWIFI27G4ILFN5DL4IFUWPWXDGLWIZ4PWXQSDG",
+      "reasons": [
+        "Single operation: transfer(CCPOM2D57OHRFCGDWMDWIFI27G4ILFN5DL4IFUWPWXDGLWIZ4PWXQSDG → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CCPOM2D57OHRFCGDWMDWIFI27G4ILFN5DL4IFUWPWXDGLWIZ4PWXQSDG authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GCNTA5BWLGCLLQYJBES5EV35IO7IWFUWU7VLMQDMWSX4Q7MNDA7FWB5P (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "920b52058d1baf9edd80eebe1598e5859886e05adc99703532adbde14f113024"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T05:03:13Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395707,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CBSFL6EH3S2ISLZNBPQUEOLNXZBDMWBEMBTATWDDT24ZXLZCNIL4QZTE",
+      "reasons": [
+        "Single operation: transfer(CBSFL6EH3S2ISLZNBPQUEOLNXZBDMWBEMBTATWDDT24ZXLZCNIL4QZTE → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CBSFL6EH3S2ISLZNBPQUEOLNXZBDMWBEMBTATWDDT24ZXLZCNIL4QZTE authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GANMEVOCAOTQC2XXCOC3RHST2WBKHVOBWVZIOPIK5LBGPKXUX4R6OMWN (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "4eed6b0bdb1cca6a3c374367a4a144ac372c33f3c4fd3603eb5d85f4877d2f5d"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T05:03:03Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395705,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CBSFL6EH3S2ISLZNBPQUEOLNXZBDMWBEMBTATWDDT24ZXLZCNIL4QZTE",
+      "reasons": [
+        "Single operation: transfer(CBSFL6EH3S2ISLZNBPQUEOLNXZBDMWBEMBTATWDDT24ZXLZCNIL4QZTE → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CBSFL6EH3S2ISLZNBPQUEOLNXZBDMWBEMBTATWDDT24ZXLZCNIL4QZTE authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GCFO6IFJQZ6GH3JW7YN5K6JDLOSYL7RR5OSSQWB4WZTUYBYY2KLBCAG3 (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "e6cfde7b604f9882c5eb936c519adb18e7414fc31d9b095826132fd060f465b2"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:57:33Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395639,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDYPXKBD5SGUJIT2LXWMTWVN43QGIEWWREQJKGGZLWUBB7OQ36YS2ZOS",
+      "reasons": [
+        "Single operation: transfer(CDYPXKBD5SGUJIT2LXWMTWVN43QGIEWWREQJKGGZLWUBB7OQ36YS2ZOS → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDYPXKBD5SGUJIT2LXWMTWVN43QGIEWWREQJKGGZLWUBB7OQ36YS2ZOS authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GB5S7O4IHCU2DUM3TIOHAUGZD7NMDLMHHYRCP445RZDD6OVYFDUFXENX (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "356cfc0c4d4d3483a64e84d35ae33ea8ff45e120a152dc518c2def78ae13e015"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:57:23Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395637,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDYPXKBD5SGUJIT2LXWMTWVN43QGIEWWREQJKGGZLWUBB7OQ36YS2ZOS",
+      "reasons": [
+        "Single operation: transfer(CDYPXKBD5SGUJIT2LXWMTWVN43QGIEWWREQJKGGZLWUBB7OQ36YS2ZOS → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDYPXKBD5SGUJIT2LXWMTWVN43QGIEWWREQJKGGZLWUBB7OQ36YS2ZOS authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GASR7ZQVU3URCDEIPPTCDQXBLGRPEIH6AYXOLPCKEQYR6PITYLAPUMHF (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "6e60d04e236b0cf78804c0d83ae1894e6cfdf1c68f9cb488cf313d90b2dc0fae"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:55:03Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395609,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CD72DMM2H24KKAXJQMGKTWWA3HT5PWWUTRYNDFP6GI67LJOY4XH3CGXR",
+      "reasons": [
+        "Single operation: transfer(CD72DMM2H24KKAXJQMGKTWWA3HT5PWWUTRYNDFP6GI67LJOY4XH3CGXR → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CD72DMM2H24KKAXJQMGKTWWA3HT5PWWUTRYNDFP6GI67LJOY4XH3CGXR authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GACGZIH42FL6F7AHBZURQ6KPIEN6UCLPWCO6UDAF3W4XQ2JGRP6EDQTW (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "defc71549c19a0eebebdc0793990d541ee02983c1c22d64424a75a5ba7f7b300"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:54:53Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395607,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CD72DMM2H24KKAXJQMGKTWWA3HT5PWWUTRYNDFP6GI67LJOY4XH3CGXR",
+      "reasons": [
+        "Single operation: transfer(CD72DMM2H24KKAXJQMGKTWWA3HT5PWWUTRYNDFP6GI67LJOY4XH3CGXR → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CD72DMM2H24KKAXJQMGKTWWA3HT5PWWUTRYNDFP6GI67LJOY4XH3CGXR authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GAXTZ42R6VEG4GVLBBWBJCR5ZHWJPIMYVVUAHD3DWXHNKNSSDBSXOI2C (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "62b38c1676138427c84d256d3c0d44ad0cf769b98afeaca8172b744b730d5717"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:35:13Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395371,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CBKJI3Q3WY2RPYVH7QKLJTLS2I5U7YJNXQX75K4TRPWV5LCYKXZJGN2A",
+      "reasons": [
+        "Single operation: transfer(CBKJI3Q3WY2RPYVH7QKLJTLS2I5U7YJNXQX75K4TRPWV5LCYKXZJGN2A → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CBKJI3Q3WY2RPYVH7QKLJTLS2I5U7YJNXQX75K4TRPWV5LCYKXZJGN2A authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GCYGGEAWLGWBU6ULTBZ3NAOEGCJGU2ZGZVPNTYO2B5KL5O7VXFXA65UL (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "4cbbd76c74f81b75cf0af472336dcacf631eee88a8753bafe2a0d433bf7e65ab"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:35:03Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395369,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CBKJI3Q3WY2RPYVH7QKLJTLS2I5U7YJNXQX75K4TRPWV5LCYKXZJGN2A",
+      "reasons": [
+        "Single operation: transfer(CBKJI3Q3WY2RPYVH7QKLJTLS2I5U7YJNXQX75K4TRPWV5LCYKXZJGN2A → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CBKJI3Q3WY2RPYVH7QKLJTLS2I5U7YJNXQX75K4TRPWV5LCYKXZJGN2A authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GDWG3XXPCRPVCLEVXLMKE2K524STW3SXTERGHG6WZZS5L4NVYGT66CFG (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "7c0122f89e2644487f22e15493198c37717bb2d614aa0c042ae31dcb2935739f"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:32:43Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395341,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CD5JHZJBVVKFECUJDFG6YQK3L2SBURPVFTAVDADJ4LSAJIAT4LOS4GXV",
+      "reasons": [
+        "Single operation: transfer(CD5JHZJBVVKFECUJDFG6YQK3L2SBURPVFTAVDADJ4LSAJIAT4LOS4GXV → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CD5JHZJBVVKFECUJDFG6YQK3L2SBURPVFTAVDADJ4LSAJIAT4LOS4GXV authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GATXDKNRNLFD4BV42SXQW54SF22DW7CM3LQNMLSXE3BK4K7ZTZ4AV6MD (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "1c5e457b89e742b39bf55093c94e63e889470d083e259f27669253cc8a0a1c4f"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:10:53Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395079,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDWJ4XIFYMEDVHFOSOOJ4GZRVITMTI7RPLMXTD5355DVND3QTR7QS3VH",
+      "reasons": [
+        "Single operation: transfer(CDWJ4XIFYMEDVHFOSOOJ4GZRVITMTI7RPLMXTD5355DVND3QTR7QS3VH → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDWJ4XIFYMEDVHFOSOOJ4GZRVITMTI7RPLMXTD5355DVND3QTR7QS3VH authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GCUG2HI7CO46N2YYV7KXHGWTUWAUQJFE6UWU4FZ6D73LUYEMRTUXE6YY (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "a6dd8814df512e766ac314994e658e490c3c5052803e3037ffb6e6a6578ae832"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "closedAt": "2026-12-23T04:10:43Z",
+      "confidence": "medium",
+      "kind": "x402",
+      "ledger": 6395077,
+      "network": "stellar:testnet",
+      "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+      "payer": "CDWJ4XIFYMEDVHFOSOOJ4GZRVITMTI7RPLMXTD5355DVND3QTR7QS3VH",
+      "reasons": [
+        "Single operation: transfer(CDWJ4XIFYMEDVHFOSOOJ4GZRVITMTI7RPLMXTD5355DVND3QTR7QS3VH → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
+        "Payer CDWJ4XIFYMEDVHFOSOOJ4GZRVITMTI7RPLMXTD5355DVND3QTR7QS3VH authorized it with a Soroban address auth entry, not as the transaction source.",
+        "Submitted by GDXW7NDWY6LPPBIGF3ZT3XI62ZOIGVRVGKWEUUOH6XXDJT6IJCR5RDXI (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
+        "Matching SAC/SEP-41 transfer event emitted.",
+        "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
+        "Submitter is not in facilitators.json, so the facilitator is unknown."
+      ],
+      "submitter": "GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL",
+      "txHash": "8d1534a48a92bd32c85a8b027c2d2b2eea76de2706a93f5da55b31e827cad637"
+    },
+    {
+      "amount": "100000",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
       "closedAt": "2026-12-22T22:39:42Z",
       "confidence": "medium",
       "kind": "x402",
@@ -16,7 +604,7 @@
         "Single operation: transfer(CBCJTF5RFDPIKMKLHE5KEDZFBIKH7A7KY4YBZY5OJ6HQTJX6UJZ3EUNH → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
         "Payer CBCJTF5RFDPIKMKLHE5KEDZFBIKH7A7KY4YBZY5OJ6HQTJX6UJZ3EUNH authorized it with a Soroban address auth entry, not as the transaction source.",
         "Submitted by GBDZBPVN4K2JMYGTBJGOJF4UNJVFA7C5OY3RWZUT3DBUWY2H3RCXQPPB (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
-        "No matching transfer event found (meta missing or custom token).",
+        "Matching SAC/SEP-41 transfer event emitted.",
         "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
         "Submitter is not in facilitators.json, so the facilitator is unknown."
       ],
@@ -25,7 +613,7 @@
     },
     {
       "amount": "100000",
-      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
       "closedAt": "2026-12-22T22:39:32Z",
       "confidence": "medium",
       "kind": "x402",
@@ -37,7 +625,7 @@
         "Single operation: transfer(CBCJTF5RFDPIKMKLHE5KEDZFBIKH7A7KY4YBZY5OJ6HQTJX6UJZ3EUNH → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 100000) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
         "Payer CBCJTF5RFDPIKMKLHE5KEDZFBIKH7A7KY4YBZY5OJ6HQTJX6UJZ3EUNH authorized it with a Soroban address auth entry, not as the transaction source.",
         "Submitted by GAP64VRIQDRBMQTYUWFA35NYVTHYJVGH6VRB3AGR267AO23H7V4ENNQ6 (inner source) inside a fee bump paid by GA6THKUY2XJZOBRFMEQMMEADSCQLCZ2QMQWAWMMDXBTE7SARKAXVH7TL; the payer paid no fee.",
-        "No matching transfer event found (meta missing or custom token).",
+        "Matching SAC/SEP-41 transfer event emitted.",
         "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
         "Submitter is not in facilitators.json, so the facilitator is unknown."
       ],
@@ -46,7 +634,7 @@
     },
     {
       "amount": "1",
-      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
       "closedAt": "2026-12-22T22:39:22Z",
       "confidence": "medium",
       "kind": "x402",
@@ -58,7 +646,7 @@
         "Single operation: transfer(CBCJTF5RFDPIKMKLHE5KEDZFBIKH7A7KY4YBZY5OJ6HQTJX6UJZ3EUNH → GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W, 1) on token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA.",
         "Payer CBCJTF5RFDPIKMKLHE5KEDZFBIKH7A7KY4YBZY5OJ6HQTJX6UJZ3EUNH authorized it with a Soroban address auth entry, not as the transaction source.",
         "Submitted by GBUCNBU7O5BFAV2EMPKNGUTNMI4BL6W6HVATLWGDWMRUVV76U7P3QKGC who paid the fee; the payer paid no fee.",
-        "No matching transfer event found (meta missing or custom token).",
+        "Matching SAC/SEP-41 transfer event emitted.",
         "Payee is a known x402 payTo: Stellar x402 demo (stellar.org/x402-demo), testnet payTo (x402 payee, source: https://stellar.org/x402-demo/api/protected/testnet).",
         "Submitter is not in facilitators.json, so the facilitator is unknown."
       ],
@@ -36415,9 +37003,9 @@
     "byAsset": [
       {
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
-        "avgPrice": 49791.071158213475,
-        "count": 1321,
-        "volume": 65774005.0
+        "avgPrice": 49752.65857359636,
+        "count": 1318,
+        "volume": 65574004.0
       },
       {
         "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
@@ -36426,16 +37014,16 @@
         "volume": 394000.0
       },
       {
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "avgPrice": 106122.4693877551,
+        "count": 49,
+        "volume": 5200001.0
+      },
+      {
         "asset": "native",
         "avgPrice": 45833333.69444445,
         "count": 36,
         "volume": 1650000013.0
-      },
-      {
-        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
-        "avgPrice": 122222.22222222222,
-        "count": 18,
-        "volume": 2200000.0
       },
       {
         "asset": "CDZ5STYWXDFUIGY6PUPUMOVQAUIM7JWHJKPZ3ODMZFDRBONG7QDBDTP3",
@@ -37322,7 +37910,7 @@
     ],
     "byFacilitator": [
       {
-        "count": 1746,
+        "count": 1774,
         "facilitator": "(unknown)"
       },
       {
@@ -37333,7 +37921,7 @@
     "byKind": [
       {
         "confidence": "medium",
-        "count": 1574,
+        "count": 1602,
         "kind": "x402"
       },
       {
@@ -37357,15 +37945,15 @@
         "kind": "mpp-session-open"
       }
     ],
-    "count": 1763,
+    "count": 1791,
     "coverage": [
       {
         "fromLedger": 6270822,
-        "lastRun": "2026-12-22T23:19:28Z",
+        "lastRun": "2026-12-23T14:09:14Z",
         "mode": "events",
-        "runs": 2,
-        "toLedger": 6391094,
-        "txsSeen": 2783
+        "runs": 5,
+        "toLedger": 6402259,
+        "txsSeen": 3191
       },
       {
         "fromLedger": 758,
@@ -39049,24 +39637,36 @@
       },
       {
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
-        "count": 17,
+        "count": 14,
         "day": "2026-12-22",
-        "volume": 1200005.0
+        "volume": 1000004.0
+      },
+      {
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "count": 3,
+        "day": "2026-12-22",
+        "volume": 200001.0
+      },
+      {
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        "count": 28,
+        "day": "2026-12-23",
+        "volume": 2800000.0
       }
     ],
     "minConfidence": "low",
     "network": "stellar:testnet",
     "sponsoredTransfers": {
-      "total": 1787,
+      "total": 1815,
       "unlabelled": 172
     },
     "topPayees": [
       {
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
-        "count": 1321,
+        "count": 1318,
         "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
-        "payers": 111,
-        "volume": 65774005.0
+        "payers": 110,
+        "volume": 65574004.0
       },
       {
         "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
@@ -39077,10 +39677,10 @@
       },
       {
         "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
-        "count": 13,
+        "count": 44,
         "payee": "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
-        "payers": 7,
-        "volume": 1300000.0
+        "payers": 23,
+        "volume": 4300001.0
       },
       {
         "asset": "native",
@@ -39330,7 +39930,7 @@
         "volume": 200001.0
       },
       {
-        "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
         "count": 3,
         "payees": 1,
         "payer": "CBCJTF5RFDPIKMKLHE5KEDZFBIKH7A7KY4YBZY5OJ6HQTJX6UJZ3EUNH",
@@ -39345,6 +39945,6 @@
       }
     ],
     "uniquePayees": 25,
-    "uniquePayers": 288
+    "uniquePayers": 303
   }
 }
