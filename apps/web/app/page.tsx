@@ -15,6 +15,22 @@ const amount = (n: number) => units(n).toLocaleString("en-US", { maximumFraction
 const SAMPLE = "recorded-x402-stellar-demo-pay.json";
 const DEMO = "https://stellar.org/x402-demo/api/protected/testnet";
 
+// Public endpoints named in their owners' docs; the canary checks the same ones daily (.github/canary.json).
+// GET only: the MPP demo needs a POST body, which this form can't send.
+const EXAMPLES = [
+  {
+    name: "Stellar x402 demo",
+    testnet: DEMO,
+    mainnet: "https://stellar.org/x402-demo/api/protected/mainnet",
+  },
+  {
+    name: "Nirium x402 API",
+    testnet: "https://nirium-agent.fly.dev/api/v1/premium/market",
+    mainnet: "https://nirium-agent-mainnet.fly.dev/api/v1/premium/market",
+  },
+];
+const checkHref = (url: string) => `/check?url=${encodeURIComponent(url)}`;
+
 /** Mainnet numbers, from the same data /explorer shows. */
 async function mainnet() {
   const { stats, payments } = await loadExplorer("pubnet");
@@ -53,6 +69,17 @@ export default async function Home() {
           <button type="submit">Check</button>
           <p className="hint meta">Check reads the 402 challenge and never pays. Paying on testnet is on the next page.</p>
         </form>
+        <p className="examples meta">
+          Try an example:{" "}
+          {EXAMPLES.map((e, i) => (
+            <span key={e.name}>
+              {i > 0 && "; "}
+              {e.name} on <Link href={checkHref(e.testnet)}>testnet</Link> or{" "}
+              <Link href={checkHref(e.mainnet)}>mainnet</Link>
+            </span>
+          ))}
+          .
+        </p>
         <p className="or">Or from a terminal, with the npm package:</p>
         <CopyCommand command={`npx tollbooth-stellar check ${DEMO}`} />
       </section>
