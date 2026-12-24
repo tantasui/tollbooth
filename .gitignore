@@ -9,3 +9,7 @@ target/
 !.env.example
 .DS_Store
 coverage/
+
+# Local only: launch drafts and design-review notes
+docs/launch/
+.unslopovich/
