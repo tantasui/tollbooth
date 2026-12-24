@@ -32,8 +32,8 @@ charge `pay` from the CLI and from the web page. 2026-12-20: published to npm as
 
 Left:
 
-1. A live MPP session (needs a deployed one-way-channel contract and a server configured
-   with it).
+1. ~~A live MPP session~~ Done 2026-12-24: 96/100 on testnet with a channel we opened and the
+   official channel server (with `checkOnChainState: false`; see README, Known limits).
 2. Support factory-based MPP sessions once a package defines them (Stellar's demo uses them).
 3. Record raw HTTP/RPC exchanges into `shared/fixtures/` and replay them in tests.
 4. Try the Stellar CLI plugin on Windows (works on Linux with stellar-cli 30.1.0).

@@ -17,7 +17,9 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 > scores Stellar's x402 demo 100/100 and its MPP demo 90/100. A real **x402 payment** to
 > Stellar's demo scored 100/100 (paid, settled, verified on-chain, replay and expiry
 > rejected), and a real MPP charge payment passed the same tests, from the CLI and the web
-> page. Not yet verified live: **MPP sessions** (mock-tested only). The explorer shows **87
+> page. A real **MPP session** (three vouchers, replay refused, channel closed on-chain)
+> scored 96/100 on testnet against the official channel server, which needed one workaround
+> for an SDK bug. The explorer shows **87
 > real x402 payments on mainnet** (March to December 2026, 20 payers, 2 paid APIs) and 1,803
 > on testnet (164 at high confidence), as of 23 Dec, re-indexed every 6 hours. Details in [What's done / mocked](#whats-done--mocked).
 
@@ -81,6 +83,16 @@ links to the evidence.
   client until a release ([nirium#349](https://github.com/nirium-protocol/nirium/issues/349),
   [nirium#533](https://github.com/nirium-protocol/nirium/pull/533)). Tollbooth runs both SDKs
   side by side to test both protocols.
+- **The official MPP session server refuses every payment on current testnet.** We opened a
+  channel on testnet (the one-way-channel wasm already installed there) and ran
+  `@stellar/mpp` 0.7.1's channel server, exactly as its README shows. It answered every voucher
+  with 402: its on-chain state check reads with `@stellar/stellar-sdk` 15, which can't parse
+  current ledger data (`XDR Read Error: unknown StellarValueType member for value 3`). With the
+  check turned off (`checkOnChainState: false`, which also stops it seeing disputes) the whole
+  session worked: 3 vouchers, replay refused, close on-chain, 96/100. The same run showed the
+  close request is paid too, so a channel closes for one request more than the vouchers.
+  ([report](shared/fixtures/check-reports/recorded-mpp-session-local-pay.source.md),
+  [close tx](https://stellar.expert/explorer/testnet/tx/d73b3c98899df6901b33ec1b93966b296ff0ff8e66e3589627f24be3c19ddb64))
 - **Minimum-fee bids are the default.** Stock `@stellar/mpp` bids 100 stroops, the network
   minimum, which Stellar's own guide names as a cause of mainnet settlement timeouts under surge
   pricing. `pay` warns on it (`onchain.fee`), and did on our live MPP payment.
@@ -288,7 +300,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Tester: `check` (x402 + MPP) | ✅ Verified live | 402 status, header decode (official decoders), schema, scheme/intent, network, USDC contract per network, SEP-41 probe via RPC, payTo, recipient trustline, price, timeout, fee sponsorship, facilitator `/supported`, and (x402) a malformed payment must be refused with 402 and a reason, not a 5xx, a leaked `TypeError` or a 200 ([x402#3171](https://github.com/x402-foundation/x402/issues/3171); both Stellar demos pass). Refusals in `pay` show the server's stated reason, decoded from `PAYMENT-REQUIRED`. Live: x402 demo 100/100 (x402.org `/supported` included), MPP demo 90/100. |
 | Tester: `pay`, MPP charge | ✅ Verified live | Real payment against the `@stellar/mpp` README charge server on testnet: official signing, settlement, on-chain transfer verified, fee WARN at 100 stroops, replay and expiry rejected. Tx `a3c017bb…d5f6`. |
 | Tester: `pay`, x402 | ✅ Verified live | 2026-12-20, published `npx tollbooth-stellar pay` against Stellar's x402 demo: **100/100**. Signed with `@x402/stellar`, `/verify` on x402.org, settled by the demo in 12 s, PAYMENT-RESPONSE and on-chain transfer match, replay and expiry rejected (one 0.01 USDC charge in total). Tx [`dfc3744b…c582`](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582). Our explorer independently labels it x402. |
-| Tester: `pay --session` (MPP channel) | 🟡 Mock-tested only | N vouchers, replay, close, close amount verified on-chain. Opening a channel is out of band: the channel must already be deployed and known to the server (see below). Stellar's MPP demo uses factory channels, which `pay --session` refuses unsigned. |
+| Tester: `pay --session` (MPP channel) | ✅ Verified live, with a server workaround | 2026-12-24 on testnet, **96/100**: a channel opened with `scripts/open-mpp-channel.ts` (tx [`052cf19d…cb23`](https://stellar.expert/explorer/testnet/tx/052cf19d8d6291930fa23f6457c07eda34914027bef5947638267e3e3497cb23)), the official `@stellar/mpp` channel server (`scripts/live-mpp-session-server.ts`), 3 vouchers accepted, replay refused, close for 0.04 XLM verified on-chain (tx [`d73b3c98…db64`](https://stellar.expert/explorer/testnet/tx/d73b3c98899df6901b33ec1b93966b296ff0ff8e66e3589627f24be3c19ddb64)); our explorer labels both txs. The server ran with `checkOnChainState: false`, since its SDK 15 state check fails on testnet (see Known limits). The run fixed two tester bugs (close amount, replay of a refused voucher). Stellar's MPP demo uses factory channels, which `pay --session` refuses unsigned. |
 | Tester: `keygen --fund` | ✅ Verified live | Friendbot XLM, USDC trustline, then buys test USDC on the testnet DEX with test XLM (path payment to self, at most 20 XLM per USDC), so no captcha faucet. Falls back to printing Circle's faucet link if the order book can't fill it. 2026-12-20: a fresh key got 1 USDC for 0.45 XLM ([tx](https://stellar.expert/explorer/testnet/tx/ee043e3c47c56e976dbeeca303c13f6df4b31d4e0db2255902cb3f8cdb874cb4)). |
 | Tester: output, `--ci`, `validate` | ✅ Done | Terminal, JSON, Markdown, exit codes. |
 | Tester: scoring | ✅ Done | pass 1, warn 0.5, fail 0, skip not counted; any fail caps at 49. |
@@ -309,7 +321,11 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 - **MPP sessions can't be opened by the tester.** In `@stellar/mpp` 0.7 the server is
   configured with one channel contract and its commitment key, and the channel is deployed
   out of band. The tester therefore needs `TOLLBOOTH_COMMITMENT_SECRET` for a channel the
-  server already knows.
+  server already knows; `packages/tester/scripts/open-mpp-channel.ts` opens one on testnet.
+- **`@stellar/mpp` 0.7.1's channel server can't check channel state on current testnet**
+  (SDK 15 can't parse the ledger data), so it refuses every voucher. Our live session ran it
+  with `checkOnChainState: false`, which also turns off its dispute and token/recipient checks
+  on chain. Use that only for testing.
 - **x402 verify vs settle timing.** A client only sees one round trip for the paid request.
   `verify` time is measured only when you pass `--facilitator` (a direct `/verify` call).
 - **`@stellar/mpp` 0.7.1 mainnet constants are malformed**: `USDC_SAC_MAINNET` (54 chars) and

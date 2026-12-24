@@ -64,6 +64,27 @@ This was run on 2026-12-19 and scored **96/100**: settlement tx
 verified on-chain, replay and expiry rejected, and the fee WARN fired on @stellar/mpp's
 100-stroop bid ([report](../shared/fixtures/check-reports/recorded-mpp-charge-local-pay.json)).
 
+### A live MPP session
+
+Stellar's MPP demo uses factory channels, so `pay --session` can't use it. The same approach
+works for sessions: open a channel on testnet from the one-way-channel wasm already installed
+there, and run the `@stellar/mpp` README's channel server against it.
+
+```sh
+# from packages/tester; three throwaway testnet keys: funder (payer), recipient, commitment key
+TOLLBOOTH_SECRET=S...funder COMMITMENT_PUBLIC=G... STELLAR_RECIPIENT=G... \
+  npx tsx scripts/open-mpp-channel.ts --deposit 1           # prints the channel C...
+MPP_CHANNEL=C... COMMITMENT_PUBLIC=G... STELLAR_RECIPIENT=G... FEE_PAYER_SECRET=S...recipient \
+  npx tsx scripts/live-mpp-session-server.ts --no-state-check
+TOLLBOOTH_SECRET=S...funder TOLLBOOTH_COMMITMENT_SECRET=S...commitment \
+  npx tsx src/cli.ts pay http://127.0.0.1:8789/paid --session --vouchers 3 --max 0.05 --network testnet
+```
+
+Run on 2026-12-24: **96/100**, 3 vouchers, replay refused, close on-chain for 0.04 XLM
+([report](../shared/fixtures/check-reports/recorded-mpp-session-local-pay.source.md)).
+`--no-state-check` is needed because the package's server reads channel state with SDK 15,
+which fails on current testnet; without it every voucher is refused.
+
 ## Offline targets
 
 The misbehaving mock servers in this repo need no network:
