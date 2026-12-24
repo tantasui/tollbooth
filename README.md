@@ -36,15 +36,15 @@ through things you can check yourself.
 Things we learned by pointing these tools at the real networks (December 2026). Each one
 links to the evidence.
 
-- **Agent payments on Stellar mainnet are real but sparse: 85 in nine months.** Reading the
-  whole history of the two known mainnet x402 payees from Horizon, the explorer labels **85
-  x402 payments** (as of 22 Dec) from 19 payers, 1.85 USDC in total: 42 to Stellar's own
-  mainnet x402 demo (13 payers, from 9 March) and 43 to Nirium (6 payers, July to 9
+- **Agent payments on Stellar mainnet are real but sparse: 87 in nine months.** Reading the
+  whole history of the two known mainnet x402 payees from Horizon, the explorer labels **87
+  x402 payments** (as of 23 Dec) from 20 payers, 1.87 USDC in total: 44 to Stellar's own
+  mainnet x402 demo (14 payers, 9 March to 23 December) and 43 to Nirium (6 payers, July to 9
   December). On 20 Dec the RPC's ~7-day window (13–20 Dec) held none: no transfer to either
   payee, no payment-channel event from any contract, and nothing in a 52,713-transaction full
-  scan. Two days later it held 6, all 0.01 USDC to the demo on 21 Dec. Payments to payees we
-  don't know, through a facilitator nobody has published, are counted as sponsored transfers
-  but not labelled, so 85 is a floor. The live explorer is re-indexed every 6 hours.
+  scan. Two days later it held 6, all 0.01 USDC to the demo on 21 Dec, and the 6-hourly index
+  found 2 more on 23 Dec. Payments to payees we don't know, through a facilitator nobody has
+  published, are counted as sponsored transfers but not labelled, so 87 is a floor. The live explorer is re-indexed every 6 hours.
   ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
   [methodology](docs/explorer-methodology.md))
 - **On published mainnet ground truth, the classifier finds all of it.** Nirium lists its
@@ -59,7 +59,7 @@ links to the evidence.
   to it, and 16 others the explorer found, were fee-bumped by one account
   (`GA6THKUY…VH7TL`) that no public page names. An agent can't tell from the chain who settled
   its payment. ([tx](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582))
-  On mainnet, all 85 payments (the demo's and Nirium's) were fee-bumped by a different single
+  On mainnet, all 87 payments (the demo's and Nirium's) were fee-bumped by a different single
   account, `GA5SXMFJ…IF3M`: one sponsor carries all the mainnet x402 traffic we can see.
 - **A fixed x402 bug is still live in production.** `check` now sends a malformed payment
   (nothing signed). Stellar's demos refuse it cleanly. Nirium's x402 API, on testnet and
