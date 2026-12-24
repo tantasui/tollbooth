@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ClassifiedPayment } from "@tollbooth/shared/types";
-import { assetLabel, bucketDays, fillDays, filterStats, type Stats, units } from "../lib/explorer";
+import { assetLabel, bucketDays, fillDays, filterStats, latestPayment, type Stats, units } from "../lib/explorer";
 
 const snap = JSON.parse(
   readFileSync(join(__dirname, "../../../shared/fixtures/explorer/recorded-testnet-snapshot.json"), "utf8"),
@@ -69,5 +69,18 @@ describe("labels", () => {
     expect(assetLabel("CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75")).toBe("USDC");
     expect(assetLabel("CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR")).toBe("CADQ…P5KR");
     expect(units(100000)).toBe(0.01);
+  });
+});
+
+describe("latestPayment", () => {
+  it("picks the payment that closed last, whatever the list order", () => {
+    const latest = latestPayment([...snap.payments].reverse());
+    const max = snap.payments.map((p) => p.closedAt).sort().at(-1);
+    expect(latest?.closedAt).toBe(max);
+    expect(latest?.txHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("is undefined for no payments", () => {
+    expect(latestPayment([])).toBeUndefined();
   });
 });

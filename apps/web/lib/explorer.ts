@@ -114,6 +114,10 @@ export const assetLabel = (a: string) =>
 
 export const short = (s: string) => (s.length > 12 ? `${s.slice(0, 5)}…${s.slice(-4)}` : s);
 
+/** The most recent payment by close time, or undefined for an empty list. */
+export const latestPayment = (payments: ClassifiedPayment[]) =>
+  payments.reduce<ClassifiedPayment | undefined>((a, p) => (!a || p.closedAt > a.closedAt ? p : a), undefined);
+
 export const expertTx = (network: Network, tx: string) =>
   `https://stellar.expert/explorer/${network === "pubnet" ? "public" : "testnet"}/tx/${tx}`;
 

@@ -111,10 +111,52 @@ input::placeholder { color: var(--ink-sub); }
 .line-id { font-size: 0.8125rem; color: var(--ink-sub); }
 .slip-foot { padding: 0.75rem 1.5rem 1.25rem; border-top: 1px solid var(--rule); }
 
-/* Home */
-.finding { max-width: var(--measure); margin: 3rem 0 0; padding-top: 1rem; border-top: 2px solid var(--ink); }
-.finding p { margin: 0.25rem 0 0; }
-.finding h2.big { margin: 0; font-size: 1.375rem; line-height: 1.35; font-weight: 700; text-wrap: pretty; }
+/* Home: the checker first, then how it works beside a real slip, what was found, questions. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.or { margin: 1.75rem 0 0.5rem; font-weight: 700; }
+.command { display: flex; align-items: center; gap: 0.5rem; max-width: 52rem; }
+.command code { flex: 1; min-width: 0; display: block; padding: 0.6rem 0.75rem; line-height: 1.6;
+  background: var(--slip); border: 1px solid var(--rule); font-size: 0.9375rem; overflow-wrap: anywhere; }
+@media (max-width: 34rem) {
+  .command { flex-direction: column; align-items: stretch; }
+}
+.command .prompt { color: var(--ink-sub); user-select: none; }
+.command button { min-width: 5.5rem; }
+
+.how { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3rem; margin-top: 4rem;
+  padding-top: 1rem; border-top: 2px solid var(--ink); }
+.how h2, .found h2, .faq h2 { margin-top: 0; }
+@media (min-width: 60rem) { .how { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; } }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+.steps li:first-child { padding-top: 0.25rem; }
+.steps li:last-child { border-bottom: 0; }
+.step-no { font-family: var(--font-mono); font-weight: 700; color: var(--ink-sub); padding-top: 0.1rem; }
+.steps h3 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+.steps h3 a { text-decoration: none; }
+.steps h3 a:hover { text-decoration: underline; }
+.steps p { margin: 0; color: var(--ink-sub); max-width: 34rem; text-wrap: pretty; }
+.sample-fig { margin: 0; }
+.sample-fig figcaption { margin-top: 0.75rem; text-wrap: pretty; }
+.slip.sample { margin: 0; }
+.slip.sample .slip-head { padding: 1rem 1.25rem 0.85rem; }
+.slip.sample .slip-body { padding: 0.25rem 1.25rem 0.5rem; }
+.slip.sample .slip-foot { padding: 0.75rem 1.25rem 1rem; margin: 0; }
+.slip.sample .target { font-size: 0.875rem; }
+.slip.sample .score { font-size: 2.25rem; }
+.slip.sample .line { padding: 0.5rem 0; }
+
+.found { margin-top: 4rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.found .headline { border-top: 0; padding-top: 0.25rem; }
+.found > p { max-width: var(--measure); margin: 0.75rem 0 0; }
+
+.faq { max-width: var(--measure); margin-top: 4rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { cursor: pointer; padding: 0.85rem 0; font-weight: 700; list-style: none; display: flex; gap: 1rem; justify-content: space-between; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--font-mono); font-weight: 700; }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 0 0 1rem; color: var(--ink-sub); text-wrap: pretty; }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; font-weight: 600; }
 
 /* Explorer: a ledger. */
