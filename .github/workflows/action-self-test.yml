@@ -35,3 +35,38 @@ jobs:
           extra-args: --no-rpc
       - name: Score is reported
         run: test "${{ steps.tollbooth.outputs.score }}" -ge 90
+
+  # The job above installs pnpm itself, which hid a bug: on a runner without pnpm the
+  # Action's install failed ("pnpm: not found"). This job has only Node, like a user's
+  # workflow, and a dependency-free stub that answers a synthetic x402 challenge (testnet
+  # USDC, the demo's public payTo), so it stays offline.
+  clean-runner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: No pnpm on PATH
+        run: "! command -v pnpm"
+      - name: Start an x402 stub
+        run: |
+          cat > "$RUNNER_TEMP/stub.cjs" <<'JS'
+          const body = { x402Version: 2, resource: { url: "http://127.0.0.1:8402/paid" }, accepts: [{
+            scheme: "exact", network: "stellar:testnet", amount: "100000", maxTimeoutSeconds: 300,
+            asset: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+            payTo: "GCHEI4PQEFJOA27MNZRPQNLGURS6KASW76X5UZCUZIXCOJLKXYCXOR2W",
+            extra: { areFeesSponsored: true } }] };
+          const header = Buffer.from(JSON.stringify(body)).toString("base64");
+          require("http").createServer((q, s) => s.writeHead(402, { "PAYMENT-REQUIRED": header }).end("{}")).listen(8402);
+          JS
+          nohup node "$RUNNER_TEMP/stub.cjs" > /dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8402/ && break; sleep 0.5; done
+      - name: Run the Tollbooth action
+        id: tollbooth
+        uses: ./
+        with:
+          url: http://127.0.0.1:8402/paid
+          extra-args: --no-rpc
+      - name: Score is reported
+        run: test "${{ steps.tollbooth.outputs.score }}" -ge 90

@@ -28,6 +28,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The published Action, as a user's workflow runs it (no checkout, no pnpm), against
+  # Stellar's x402 demo. Never pays.
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run tantasui/tollbooth@main
+        id: tollbooth
+        uses: tantasui/tollbooth@main
+        with:
+          url: https://stellar.org/x402-demo/api/protected/testnet
+          facilitator: https://www.x402.org/facilitator
+      - name: Score is at least 90
+        run: test "${{ steps.tollbooth.outputs.score }}" -ge 90
+
   canary:
     runs-on: ubuntu-latest
     timeout-minutes: 20

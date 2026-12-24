@@ -47,14 +47,21 @@ runs:
         node-version: 22
     # No pnpm/action-setup: it fails when the calling repo's package.json pins pnpm too.
     # Corepack (bundled with Node 22) runs the pnpm version this repo's packageManager pins.
+    # `corepack pnpm` alone is not enough: the root postinstall calls a bare `pnpm`, so a
+    # runner without pnpm failed with "pnpm: not found". A corepack shim in a private
+    # directory puts it on PATH for this step only.
     - name: Build tollbooth
       shell: bash
       working-directory: ${{ github.action_path }}
       env:
         COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
       run: |
-        corepack pnpm install --frozen-lockfile --filter @tollbooth/tester...
-        corepack pnpm --filter @tollbooth/tester... build
+        bin="$RUNNER_TEMP/tollbooth-bin"
+        mkdir -p "$bin"
+        corepack enable --install-directory "$bin" pnpm
+        export PATH="$bin:$PATH"
+        pnpm install --frozen-lockfile --filter @tollbooth/tester...
+        pnpm --filter @tollbooth/tester... build
     - name: Run tollbooth
       id: run
       shell: bash
