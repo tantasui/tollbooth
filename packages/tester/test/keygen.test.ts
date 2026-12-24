@@ -6,7 +6,7 @@ import { keygen, MAX_XLM_PER_USDC, parseUsdcAmount, type KeygenChain } from "../
 const USDC = "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 
 /** In-memory testnet: Friendbot, balances, trustline, and a DEX that sells USDC at `price` XLM. */
-function fakeChain(o: { price?: number; liquidity?: number; existing?: Record<string, string>; friendbotDown?: boolean } = {}) {
+function fakeChain(o: { price?: number; liquidity?: number; existing?: Record<string, string>; friendbotDown?: boolean; alreadyText?: string } = {}) {
   const price = o.price ?? 0.5;
   let liquidity = o.liquidity ?? 1000;
   const books = new Map<string, Record<string, string>>();
@@ -16,7 +16,7 @@ function fakeChain(o: { price?: number; liquidity?: number; existing?: Record<st
     async friendbot(address) {
       calls.push("friendbot");
       if (o.friendbotDown) return { ok: false, status: 502, text: "bad gateway" };
-      if (books.has(address)) return { ok: false, status: 400, text: "op_already_exists createAccountAlreadyExist" };
+      if (books.has(address)) return { ok: false, status: 400, text: o.alreadyText ?? "op_already_exists createAccountAlreadyExist" };
       books.set(address, { native: "10000.0000000" });
       return { ok: true, status: 200, text: "{}" };
     },
@@ -71,6 +71,18 @@ describe("keygen --fund", () => {
     expect(r.steps[0]!.detail).toBe("Account already exists.");
     expect(r.steps[1]!.detail).toBe("USDC trustline already present.");
     expect(calls.at(-1)).toBe("buy 0.6 max 12");
+  });
+
+  it("finishes a half-done setup whatever Friendbot says about an existing account", async () => {
+    // Friendbot's reply as of 2026-12-24, when a key it funded had no trustline yet.
+    const alreadyText = '{"title":"Bad Request","status":400,"detail":"account already funded to starting balance"}';
+    const { chain, calls, books } = fakeChain({ alreadyText });
+    const kp = Keypair.random();
+    books.set(kp.publicKey(), { native: "10000.0000000" });
+    const r = await keygen({ fund: true, secret: kp.secret(), chain });
+    expect(r.steps.map((s) => [s.step, s.ok])).toEqual([["friendbot", true], ["trustline", true], ["usdc", true]]);
+    expect(r.steps[0]!.detail).toBe("Account already exists.");
+    expect(calls).toEqual(["friendbot", "trust", `buy 1 max ${MAX_XLM_PER_USDC}`]);
   });
 
   it("does not buy when the key already holds enough", async () => {

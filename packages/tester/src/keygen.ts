@@ -107,7 +107,10 @@ export async function keygen(
   const faucet = `${FAUCET} (select Stellar Testnet, paste ${kp.publicKey()})`;
 
   const fb = await chain.friendbot(kp.publicKey());
-  const already = !fb.ok && /createAccountAlreadyExist|already exist/i.test(fb.text);
+  // Friendbot's wording for an existing account has changed over time ("createAccountAlreadyExist",
+  // now "account already funded to starting balance"), so ask Horizon instead of matching text.
+  // This lets a rerun finish a setup that stopped part way, e.g. on a network error.
+  const already = !fb.ok && (await chain.balances(kp.publicKey()).then(() => true, () => false));
   res.steps.push({ step: "friendbot", ok: fb.ok || already, detail: fb.ok ? "Funded with testnet XLM." : already ? "Account already exists." : `Friendbot HTTP ${fb.status}: ${fb.text.slice(0, 200)}` });
   if (!fb.ok && !already) return res;
 
