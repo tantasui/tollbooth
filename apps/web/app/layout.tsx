@@ -5,9 +5,15 @@ import { Wordmark } from "./DotArt";
 import { Nav } from "./Nav";
 import "./globals.css";
 
+const DESCRIPTION = "Test and explore x402 / MPP agent payments on Stellar";
+
+// metadataBase makes the preview image URL absolute, which link unfurlers need.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tollbooth.brimble.app"),
   title: "Tollbooth",
-  description: "Test and explore x402 / MPP agent payments on Stellar",
+  description: DESCRIPTION,
+  openGraph: { type: "website", siteName: "Tollbooth", title: "Tollbooth", description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Tollbooth", description: DESCRIPTION },
 };
 
 // Overpass (from US Highway Gothic) and Overpass Mono, Latin subset, served from this app.
