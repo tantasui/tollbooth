@@ -1,3 +1,5 @@
+<img src="docs/assets/logo.svg" alt="Tollbooth logo: a halftone toll barrier, gate raised" width="96">
+
 # Tollbooth
 
 Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full Orbit**
@@ -314,7 +316,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
 | Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. `--mode horizon` reads the whole history of transfers to the registered payees from Horizon, however old (verified live on mainnet: 79 payments). Run on testnet and mainnet (results above). `classify-tx`/`fetch-tx --horizon` read single older transactions from Horizon (no result meta there, so labels come from the call and its auth entries). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
 | npm package `tollbooth-stellar` | ✅ Published, 0.2.0 | `npx tollbooth-stellar` from a clean folder scored the x402 demo 100/100 and the MPP demo 90/100. Install, `validate`, the library import and its types were tested from the tarball. CI packs it on every push and fails if npm has to rewrite the manifest. |
-| Live site | ✅ Deployed | [tollbooth.brimble.app](https://tollbooth.brimble.app), from the `Dockerfile` via `brimble.toml`. `/check` and "Pay on testnet" run live; `/explorer` shows the recorded snapshots, refreshed by the explorer-index workflow. Links unfurl with a preview card (Open Graph and Twitter tags, a 1200×630 image built at deploy time). |
+| Live site | ✅ Deployed | [tollbooth.brimble.app](https://tollbooth.brimble.app), from the `Dockerfile` via `brimble.toml`. `/check` and "Pay on testnet" run live; `/explorer` shows the recorded snapshots, refreshed by the explorer-index workflow. Links unfurl with a preview card (Open Graph and Twitter tags, a 1200×630 image built at deploy time). Favicon and Apple touch icon are the halftone logo (`docs/assets/`, drawn by `make-logo.mjs`). |
 | CI | ✅ Done | pnpm build/typecheck/test, npm pack, cargo fmt/clippy/test. |
 
 ### Known limits
