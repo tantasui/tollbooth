@@ -1,7 +1,8 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { assertPublicUrl, guardedFetch, isPrivate, publicOnlyLookup, rateLimit } from "../lib/guard";
+import { fetch as undiciFetch } from "undici";
+import { agentFor, assertPublicUrl, guardedFetch, isPrivate, publicOnlyLookup, rateLimit } from "../lib/guard";
 
 describe("isPrivate", () => {
   it.each(["127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fc00::1", "fe80::1", "::ffff:127.0.0.1", "224.0.0.1"])(
@@ -63,6 +64,21 @@ describe("guardedFetch (connect-time check, DNS rebinding)", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("falls back to the next address when the first one can't be reached", async () => {
+    // A fake DNS answer: ::1 first (nothing listens there, like an AAAA record on a host
+    // with no IPv6 route), then the IPv4 address the server is on.
+    const lookup: typeof publicOnlyLookup = (_host, options, cb) => {
+      const addrs = [{ address: "::1", family: 6 }, { address: "127.0.0.1", family: 4 }];
+      if (options.all) cb(null, addrs);
+      else cb(null, addrs[0]!.address, addrs[0]!.family);
+    };
+    const get = (autoSelect: boolean) =>
+      undiciFetch(`http://dual.test:${port}/`, { dispatcher: agentFor(lookup, autoSelect) });
+    expect(await (await get(true)).text()).toBe("ok");
+    // The control: trying only the first address fails, which is the bug this fixes.
+    await expect(get(false)).rejects.toThrow();
   });
 
   it("the lookup refuses private answers and passes public ones through", async () => {

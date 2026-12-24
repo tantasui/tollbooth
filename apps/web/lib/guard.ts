@@ -64,7 +64,21 @@ export function publicOnlyLookup(hostname: string, options: LookupOptions, callb
   });
 }
 
-const publicAgent = new Agent({ connect: { lookup: publicOnlyLookup } });
+/**
+ * An Agent that resolves with `lookup` and tries every address it returns, IPv6 and IPv4
+ * interleaved, until one connects (Happy Eyeballs, as Node's own fetch does). Without this
+ * only the first address is tried, so a host whose AAAA record comes first times out on a
+ * machine with no IPv6 route.
+ *
+ * Node gives up on an attempt when the attempt timeout passes and moves to the next address,
+ * so the timeout must cover a slow connect: at Node's default of 250 ms a far-away IPv4 host
+ * listed before an unreachable IPv6 one failed both ways. An address that fails at once
+ * (ENETUNREACH, ECONNREFUSED) still moves on at once.
+ */
+export const agentFor = (lookup: typeof publicOnlyLookup, autoSelectFamily = true) =>
+  new Agent({ connect: { lookup, autoSelectFamily, autoSelectFamilyAttemptTimeout: 2_000 } });
+
+const publicAgent = agentFor(publicOnlyLookup);
 
 /**
  * Fetch for user-supplied targets: no redirects (the tester already uses redirect: "manual"),
