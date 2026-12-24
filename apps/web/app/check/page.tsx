@@ -47,7 +47,7 @@ export default async function CheckPage({ searchParams }: { searchParams: Search
       {!report && !error && example && (
         <p className="meta after-form">
           No URL yet? <a href={`/check?r=${encodeReport(example.data)}`}>See a real report</a> (Stellar&apos;s x402 demo, recorded
-          on testnet). Same checks from a terminal: <code>pnpm tester check &lt;url&gt;</code>.
+          on testnet). Same checks from a terminal: <code>npx tollbooth-stellar check &lt;url&gt;</code>.
         </p>
       )}
     </>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { assetLabel, expertTx, latestPayment, loadExplorer, units } from "@/lib/explorer";
 import { sampleReports } from "@/lib/fixtures";
 import { CopyCommand } from "./CopyCommand";
+import { Barrier } from "./DotArt";
 import { SampleSlip } from "./SampleSlip";
 
 export const dynamic = "force-dynamic";
@@ -65,8 +66,10 @@ export default async function Home() {
         </p>
         <form method="get" action="/check" className="check-form solo">
           <label htmlFor="url">Endpoint URL</label>
-          <input id="url" type="url" name="url" required placeholder="https://api.example.com/paid" autoComplete="url" spellCheck={false} />
-          <button type="submit">Check</button>
+          <div className="pill">
+            <input id="url" type="url" name="url" required placeholder="https://api.example.com/paid" autoComplete="url" spellCheck={false} />
+            <button type="submit">Check</button>
+          </div>
           <p className="hint meta">Check reads the 402 challenge and never pays. Paying on testnet is on the next page.</p>
         </form>
         <p className="examples meta">
@@ -83,6 +86,8 @@ export default async function Home() {
         <p className="or">Or from a terminal, with the npm package:</p>
         <CopyCommand command={`npx tollbooth-stellar check ${DEMO}`} />
       </section>
+
+      <Barrier />
 
       <section className="how" aria-labelledby="how">
         <div>

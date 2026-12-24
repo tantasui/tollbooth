@@ -61,7 +61,7 @@ h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
 
 /* Controls */
 button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem;
-  padding: 0.5rem 1.1rem; border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--paper);
+  padding: 0.5rem 1.25rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--paper);
   font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
 button.secondary, .button.secondary { background: transparent; color: var(--ink); }
 button:disabled { cursor: not-allowed; opacity: 0.55; }
@@ -69,13 +69,21 @@ input[type="url"] { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.5
   border-radius: 3px; background: var(--slip); color: var(--ink); font-family: var(--font-mono); font-size: 1rem; }
 input::placeholder { color: var(--ink-sub); }
 
-/* Check form: one field, Check and Pay side by side. */
-.check-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.5rem; max-width: 52rem; }
+/* Check form: one pill-shaped field with Check inside it; Pay is an outlined pill beside it. */
+.check-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; max-width: 52rem; align-items: center; }
 .check-form label { grid-column: 1 / -1; font-weight: 700; }
 .check-form .hint { grid-column: 1 / -1; margin: 0.25rem 0 0; }
+.check-form.solo .pill { grid-column: 1 / -1; }
+.pill { display: flex; align-items: center; gap: 0.25rem; min-width: 0; padding: 0.25rem; border: 2px solid var(--ink);
+  border-radius: 999px; background: var(--slip); }
+.pill:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pill input[type="url"] { flex: 1; border: 0; background: transparent; min-height: 2.5rem; padding: 0.25rem 0.5rem 0.25rem 1rem; }
+.pill input[type="url"]:focus-visible { outline: none; }
+.pill button { min-height: 2.5rem; }
+.check-form > button { min-height: 3.25rem; }
 @media (max-width: 34rem) {
-  .check-form { grid-template-columns: 1fr 1fr; }
-  .check-form input { grid-column: 1 / -1; }
+  .check-form { grid-template-columns: 1fr; }
+  .check-form > button { width: 100%; }
 }
 
 /* The slip: a check report printed like a toll receipt. */
@@ -210,7 +218,14 @@ table.ledger { font-size: 0.9375rem; }
 
 .methodology { max-width: var(--measure); }
 .methodology li { margin: 0.25rem 0; }
-.site-foot { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; border-top: 1px solid var(--rule); }
+.site-foot { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; border-top: 1px solid var(--rule); }
+.site-foot p { margin: 1.25rem 0 0; }
+
+/* Halftone dot art (app/DotArt.tsx): ink dots, sized on the server. Decorative only. */
+.dot-art { display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-linecap: round; }
+.dot-art.barrier { color: var(--ink); margin: 3.5rem 0 0; }
+.dot-art.barrier + .how { margin-top: 0; }
+.dot-art.wordmark { color: var(--ink); opacity: 0.9; }
 .after-form { margin-top: 1.5rem; }
 
 /* Narrow screens: each payment becomes a stacked entry instead of a clipped table row. */
@@ -224,6 +239,5 @@ table.ledger { font-size: 0.9375rem; }
   table.ledger td.n { text-align: left; }
   .chart .axis { font-size: 22px; }
   .chart .axis.alt { display: none; }
-  .check-form.solo button { grid-column: 1 / -1; }
   .chart .tip-text { font-size: 20px; }
 }

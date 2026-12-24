@@ -23,9 +23,11 @@ export function CheckForm({ url, payEnabled, cap }: { url: string; payEnabled: b
   return (
     <form method="get" action="/check" className="check-form">
       <label htmlFor="url">Endpoint URL</label>
-      <input id="url" type="url" name="url" required placeholder="https://api.example.com/paid" defaultValue={url}
-        autoComplete="url" spellCheck={false} />
-      <button type="submit">Check</button>
+      <div className="pill">
+        <input id="url" type="url" name="url" required placeholder="https://api.example.com/paid" defaultValue={url}
+          autoComplete="url" spellCheck={false} />
+        <button type="submit">Check</button>
+      </div>
       <PayButton enabled={payEnabled} action={action} />
       <p id="pay-hint" className="hint meta">
         {payEnabled

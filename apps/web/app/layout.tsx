@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { Wordmark } from "./DotArt";
 import { Nav } from "./Nav";
 import "./globals.css";
 
@@ -35,8 +36,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main id="main" tabIndex={-1}>{children}</main>
         <footer className="site-foot meta">
-          Tollbooth: developer tooling for agent payments on Stellar.{" "}
-          <a href="https://github.com/tantasui/tollbooth">Source on GitHub</a>
+          <Wordmark />
+          <p>
+            Tollbooth: developer tooling for agent payments on Stellar.{" "}
+            <a href="https://github.com/tantasui/tollbooth">Source on GitHub</a>
+          </p>
         </footer>
       </body>
     </html>
