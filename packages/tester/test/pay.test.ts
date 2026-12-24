@@ -124,6 +124,12 @@ describe("pay: MPP session", () => {
     return r;
   }
 
+  it("does not count a replay test when no voucher was accepted", async () => {
+    const r = await session("session-refuses-vouchers");
+    expect(status(r, "session.vouchers")).toBe("fail");
+    expect(status(r, "replay.rejected")).toBe("skip");
+  });
+
   it("refuses, without signing, a factory channel it cannot open", async () => {
     const r = await session("session-factory");
     expect(status(r, "session.intent")).toBe("fail");
@@ -136,6 +142,11 @@ describe("pay: MPP session", () => {
     expect(status(r, "session.cumulative")).toBe("pass");
     expect(status(r, "replay.rejected")).toBe("pass");
     expect(status(r, "session.close")).toBe("pass");
+    // As on live testnet (24 Dec): the close request is paid too, so the channel closes for
+    // the 3 vouchers plus one more request, and the tester expects exactly that.
+    const close = r.checks.find((c) => c.id === "session.close")!;
+    expect(close.detail).toMatch(/plus \d+ for the close request/);
+    expect(close.evidence?.closeAmount).toBe(String(4n * BigInt(close.evidence!.cumulative as string) / 3n));
     // @stellar/mpp closes with the 100-stroop default fee; the tester flags it.
     expect(status(r, "session.close.fee")).toBe("warn");
     expect(r.protocol).toBe("mpp-session");

@@ -188,9 +188,11 @@ export async function payMppSession(
       const { value: r, ms } = await timed(() => fetch(url, requestInit(o, { Authorization: cred })));
       await r.body?.cancel().catch(() => undefined);
       voucherMs.push(sMs + ms);
-      lastCred = cred;
-      if (r.ok) accepted++;
-      else break;
+      // Only an accepted voucher is worth replaying: replaying a refused one proves nothing.
+      if (r.ok) {
+        accepted++;
+        lastCred = cred;
+      } else break;
     } catch (e) {
       c.fail("session.vouchers", "Vouchers are accepted", `Voucher ${i + 1} failed: ${errMsg(e)}`);
       return finish();
@@ -209,18 +211,23 @@ export async function payMppSession(
     c.expect(cumulative === a.amount * BigInt(accepted), "session.cumulative", "Cumulative amount matches", `cumulative ${cumulative} = ${accepted} × ${a.amount}.`, `cumulative ${cumulative} ≠ ${accepted} × ${a.amount}.`);
 
   if (lastCred && o.replayTest !== false) await replayTest(c, () => fetch(url, requestInit(o, { Authorization: lastCred! })));
+  else if (o.replayTest !== false) c.skip("replay.rejected", "Replayed payment is rejected", "Skipped: no voucher was accepted, so there is nothing to replay.");
 
   if (o.close === false) {
     c.skip("session.close", "Channel closes on-chain for the committed amount", "Skipped (--no-close).");
     return finish({ settleMs: voucherMs.reduce((x, y) => x + y, 0) });
   }
 
-  // Close
+  // Close. The close request is itself a paid request: @stellar/mpp's client signs the
+  // previous cumulative plus this request's amount, so the expected close amount is the
+  // payer's cumulative after the close credential, not the voucher total.
   let closeHash: string | undefined;
   let closeMs = 0;
+  let closeCommitment = cumulative;
   try {
     const ch = await fetch(url, requestInit(o));
     const cred = await payer.createCredential(ch, { action: "close" });
+    closeCommitment = payer.cumulative();
     const r = await timed(() => fetch(url, requestInit(o, { Authorization: cred })));
     closeMs = r.ms;
     await r.value.body?.cancel().catch(() => undefined);
@@ -246,13 +253,19 @@ export async function payMppSession(
       }
       const problems: string[] = [];
       if (d.contract !== channel || d.fn !== "close") problems.push(`tx calls ${d.fn} on ${d.contract}, expected close on ${channel}`);
-      if (closeAmount !== cumulative) problems.push(`close amount ${String(closeAmount)} ≠ cumulative commitment ${cumulative}`);
+      if (closeAmount !== closeCommitment) problems.push(`close amount ${String(closeAmount)} ≠ signed close commitment ${closeCommitment}`);
       // Commitments are cumulative, so after close withdrawn() equals the last commitment.
-      if (withdrawnAfter !== undefined && withdrawnAfter !== cumulative)
-        problems.push(`withdrawn() is ${withdrawnAfter} (was ${String(withdrawnBefore)}), expected ${cumulative}`);
-      const ev = { closeHash, closeAmount: String(closeAmount), cumulative: String(cumulative), withdrawnBefore: String(withdrawnBefore), withdrawnAfter: String(withdrawnAfter) };
+      if (withdrawnAfter !== undefined && withdrawnAfter !== closeCommitment)
+        problems.push(`withdrawn() is ${withdrawnAfter} (was ${String(withdrawnBefore)}), expected ${closeCommitment}`);
+      const ev = { closeHash, closeAmount: String(closeAmount), cumulative: String(cumulative), closeCommitment: String(closeCommitment), withdrawnBefore: String(withdrawnBefore), withdrawnAfter: String(withdrawnAfter) };
       if (problems.length) c.fail("session.close", "Channel closes on-chain for the committed amount", problems.join("; ") + ".", ev);
-      else c.pass("session.close", "Channel closes on-chain for the committed amount", `close(${String(closeAmount)}) succeeded in ledger ${tx.ledger}; withdrawn() = ${String(withdrawnAfter)}.`, ev);
+      else
+        c.pass(
+          "session.close",
+          "Channel closes on-chain for the committed amount",
+          `close(${String(closeAmount)}) succeeded in ledger ${tx.ledger}: ${cumulative} in vouchers plus ${closeCommitment - cumulative} for the close request; withdrawn() = ${String(withdrawnAfter)}.`,
+          ev,
+        );
       await checkInclusionFee(c, chain, d, "session.close.fee");
     }
   } else if (closeHash) c.skip("session.close", "Channel closes on-chain for the committed amount", "Skipped: no Stellar RPC to verify the close.");

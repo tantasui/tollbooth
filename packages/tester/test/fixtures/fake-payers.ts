@@ -26,7 +26,9 @@ export function fakeMppPayer(): MppPayer & { cumulative(): bigint } {
       const wa = res402.headers.get("www-authenticate") ?? "";
       const id = /id="([^"]+)"/.exec(wa)?.[1] ?? "none";
       const amount = BigInt(/"amount":"(\d+)"/.exec(Buffer.from(/request="([^"]+)"/.exec(wa)?.[1] ?? "", "base64url").toString())?.[1] ?? "0");
-      if (o.action !== "close") cumulative += amount;
+      // Like @stellar/mpp 0.7.1's channel client: every credential, close included, commits
+      // the previous cumulative plus this request's amount (the close request is paid too).
+      cumulative += amount;
       // Like @stellar/mpp: the challenge's `expires` wins over the timeout option.
       const expires = Date.parse(/expires="([^"]+)"/.exec(wa)?.[1] ?? "");
       const exp = Number.isFinite(expires) ? expires : Date.now() + (o.shortTimeoutSeconds ?? 180) * 1000;

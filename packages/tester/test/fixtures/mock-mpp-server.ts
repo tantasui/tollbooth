@@ -29,6 +29,7 @@ export type MppFault =
   | "session"
   | "session-close-short" // closes for less than the cumulative commitment
   | "session-no-close" // cannot close (no envelope signer)
+  | "session-refuses-vouchers" // answers every voucher with 402, as @stellar/mpp 0.7.1's server did live (its on-chain state check fails)
   | "session-factory"; // factory-based channel request (client opens the channel), as seen live on Stellar's MPP demo
 
 export interface MockMpp {
@@ -69,6 +70,7 @@ export async function startMockMpp(fault: MppFault = "none", chain = new FakeCha
     if (!auth) return send402();
     const fake = parseFake(auth);
     if (!fake) return send402();
+    if (fault === "session-refuses-vouchers") return send402();
     if (fault !== "no-replay-protection" && seen.has(auth)) return send402();
     if (fault !== "accepts-expired" && Date.now() > fake.exp) return send402();
     seen.add(auth);
