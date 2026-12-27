@@ -1,7 +1,44 @@
 {
-  "generatedAt": "2026-12-27T06:09:40Z",
+  "generatedAt": "2026-12-27T13:44:42Z",
   "network": "stellar:testnet",
   "payments": [
+    {
+      "amount": "5120000",
+      "asset": "native",
+      "closedAt": "2026-12-27T09:26:45Z",
+      "confidence": "high",
+      "kind": "mpp-session-close",
+      "ledger": 6467989,
+      "network": "stellar:testnet",
+      "payee": "GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4",
+      "payer": "CCOKEMWP43MM444JZXVJ7M5E47OWBJW3TSX34DYFXFJ6PGG45OKEONEZ",
+      "reasons": [
+        "Called close() on CCOKEMWP43MM444JZXVJ7M5E47OWBJW3TSX34DYFXFJ6PGG45OKEONEZ whose wasm hash 605c9ea164a36fe771fdbdf38cd99f20ca8c25cbaa6de8ac43bcff72f7397bcf (from the transaction meta) = the MPP one-way channel contract (returned by wasm_hash() of the channel factory CDT3EF73C25AIENBQMIH2PCMQWEXT4YE73ED5SJIARWF4QROL7N6NJ44 (testnet), which the MPP demo https://mpp.stellar.buzz names in its 402 challenge; read 2026-12-20).",
+        "Payout: transfer of 5120000 from the channel to GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4, who authorized close().",
+        "A second transfer out of the channel is the refund to the funder; not counted."
+      ],
+      "submitter": "GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4",
+      "txHash": "c1706c67e86c5d9318c9c4a52107b572993a9134c4bcda484754459f5c033554"
+    },
+    {
+      "amount": "10000000",
+      "asset": "native",
+      "closedAt": "2026-12-27T09:24:40Z",
+      "confidence": "high",
+      "kind": "mpp-session-open",
+      "ledger": 6467964,
+      "network": "stellar:testnet",
+      "payee": "CCOKEMWP43MM444JZXVJ7M5E47OWBJW3TSX34DYFXFJ6PGG45OKEONEZ",
+      "payer": "GAAM2RHZL7NU2VPRI3W2GM56TIL5WJMMZJUIHUD64E5AXUPJKLVQEUY5",
+      "reasons": [
+        "Created contract CCOKEMWP43MM444JZXVJ7M5E47OWBJW3TSX34DYFXFJ6PGG45OKEONEZ with wasm hash 605c9ea164a36fe771fdbdf38cd99f20ca8c25cbaa6de8ac43bcff72f7397bcf = the MPP one-way channel contract (returned by wasm_hash() of the channel factory CDT3EF73C25AIENBQMIH2PCMQWEXT4YE73ED5SJIARWF4QROL7N6NJ44 (testnet), which the MPP demo https://mpp.stellar.buzz names in its 402 challenge; read 2026-12-20).",
+        "Called open() on factory CDT3EF73C25AIENBQMIH2PCMQWEXT4YE73ED5SJIARWF4QROL7N6NJ44.",
+        "Channel recipient (open arg `to`): GCI2R2NNC36LLEEEPNSWMDSSE4KFZDFJKXNNKH5V6Y6452G7IUMNW2Z4.",
+        "Deposit: transfer of 10000000 from GAAM2RHZL7NU2VPRI3W2GM56TIL5WJMMZJUIHUD64E5AXUPJKLVQEUY5 into the channel (token CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC)."
+      ],
+      "submitter": "GAAM2RHZL7NU2VPRI3W2GM56TIL5WJMMZJUIHUD64E5AXUPJKLVQEUY5",
+      "txHash": "c583f548846a63b1f22366f380ef6a98004387baa59f4fc07ecde715e8068201"
+    },
     {
       "amount": "100000",
       "asset": "USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
@@ -38267,9 +38304,9 @@
       },
       {
         "asset": "native",
-        "avgPrice": 41770000.325,
-        "count": 40,
-        "volume": 1670800013.0
+        "avgPrice": 40140952.690476194,
+        "count": 42,
+        "volume": 1685920013.0
       },
       {
         "asset": "CDZ5STYWXDFUIGY6PUPUMOVQAUIM7JWHJKPZ3ODMZFDRBONG7QDBDTP3",
@@ -39156,7 +39193,7 @@
     ],
     "byFacilitator": [
       {
-        "count": 1834,
+        "count": 1836,
         "facilitator": "(unknown)"
       },
       {
@@ -39172,7 +39209,7 @@
       },
       {
         "confidence": "high",
-        "count": 147,
+        "count": 148,
         "kind": "mpp-session-close"
       },
       {
@@ -39194,17 +39231,22 @@
         "confidence": "medium",
         "count": 2,
         "kind": "mpp-session-close"
+      },
+      {
+        "confidence": "high",
+        "count": 1,
+        "kind": "mpp-session-open"
       }
     ],
-    "count": 1851,
+    "count": 1853,
     "coverage": [
       {
         "fromLedger": 6270822,
-        "lastRun": "2026-12-27T06:09:37Z",
+        "lastRun": "2026-12-27T13:44:29Z",
         "mode": "events",
-        "runs": 15,
-        "toLedger": 6465623,
-        "txsSeen": 6106
+        "runs": 16,
+        "toLedger": 6471081,
+        "txsSeen": 6345
       },
       {
         "fromLedger": 758,
@@ -40933,6 +40975,12 @@
         "count": 5,
         "day": "2026-12-27",
         "volume": 500000.0
+      },
+      {
+        "asset": "native",
+        "count": 2,
+        "day": "2026-12-27",
+        "volume": 15120000.0
       }
     ],
     "minConfidence": "low",
@@ -41064,6 +41112,13 @@
       {
         "asset": "native",
         "count": 1,
+        "payee": "CCOKEMWP43MM444JZXVJ7M5E47OWBJW3TSX34DYFXFJ6PGG45OKEONEZ",
+        "payers": 1,
+        "volume": 10000000.0
+      },
+      {
+        "asset": "native",
+        "count": 1,
         "payee": "CCUVHQIUHXACB65ZVJ25UTQRRNAC6T5SB2NTYVPLHTZFZXDJP3MCTCLN",
         "payers": 1,
         "volume": 10000000.0
@@ -41074,13 +41129,6 @@
         "payee": "GAEGNMNB4FN6A5J4PWLKCC7KCJI6QYH3DFX22GLOZ34REK7FCOURXJ7B",
         "payers": 1,
         "volume": 400000000.0
-      },
-      {
-        "asset": "native",
-        "count": 1,
-        "payee": "GAWWH6HKNDDETA2N6IINBVBZJMPKANPOUDNBHUV5NWA745NUGKOCZU72",
-        "payers": 1,
-        "volume": 100000000.0
       }
     ],
     "topPayers": [
@@ -41225,7 +41273,7 @@
         "volume": 200001.0
       }
     ],
-    "uniquePayees": 28,
-    "uniquePayers": 342
+    "uniquePayees": 29,
+    "uniquePayers": 344
   }
 }
