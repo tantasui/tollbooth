@@ -21,9 +21,9 @@ Developer tooling for agent payments on Stellar, built for **Stellar Hacks: Full
 > rejected), and a real MPP charge payment passed the same tests, from the CLI and the web
 > page. A real **MPP session** (three vouchers, replay refused, channel closed on-chain)
 > scored 96/100 on testnet against the official channel server, which needed one workaround
-> for an SDK bug. The explorer shows **87
-> real x402 payments on mainnet** (March to December 2026, 20 payers, 2 paid APIs) and 1,803
-> on testnet (164 at high confidence), as of 23 Dec, re-indexed every 6 hours. Details in [What's done / mocked](#whats-done--mocked).
+> for an SDK bug. The explorer shows **93
+> real x402 payments on mainnet** (March to December 2026, 21 payers, 2 paid APIs, as of 27 Dec)
+> and 1,869 on testnet (166 at high confidence, as of 28 Dec), re-indexed every 6 hours. Details in [What's done / mocked](#whats-done--mocked).
 
 | Home | A check report | The explorer |
 |---|---|---|
@@ -40,15 +40,15 @@ through things you can check yourself.
 Things we learned by pointing these tools at the real networks (December 2026). Each one
 links to the evidence.
 
-- **Agent payments on Stellar mainnet are real but sparse: 87 in nine months.** Reading the
-  whole history of the two known mainnet x402 payees from Horizon, the explorer labels **87
-  x402 payments** (as of 23 Dec) from 20 payers, 1.87 USDC in total: 44 to Stellar's own
-  mainnet x402 demo (14 payers, 9 March to 23 December) and 43 to Nirium (6 payers, July to 9
+- **Agent payments on Stellar mainnet are real but sparse: 93 in nine months.** Reading the
+  whole history of the two known mainnet x402 payees from Horizon, the explorer labels **93
+  x402 payments** (as of 27 Dec) from 21 payers, 1.93 USDC in total: 50 to Stellar's own
+  mainnet x402 demo (15 payers, 9 March to 27 December) and 43 to Nirium (6 payers, July to 9
   December). On 20 Dec the RPC's ~7-day window (13–20 Dec) held none: no transfer to either
   payee, no payment-channel event from any contract, and nothing in a 52,713-transaction full
   scan. Two days later it held 6, all 0.01 USDC to the demo on 21 Dec, and the 6-hourly index
-  found 2 more on 23 Dec. Payments to payees we don't know, through a facilitator nobody has
-  published, are counted as sponsored transfers but not labelled, so 87 is a floor. The live explorer is re-indexed every 6 hours.
+  found 2 more on 23 Dec and 6 on 27 Dec. Payments to payees we don't know, through a facilitator nobody has
+  published, are counted as sponsored transfers but not labelled, so 93 is a floor. The live explorer is re-indexed every 6 hours.
   ([snapshot](shared/fixtures/explorer/recorded-pubnet-snapshot.source.md),
   [methodology](docs/explorer-methodology.md))
 - **On published mainnet ground truth, the classifier finds all of it.** Nirium lists its
@@ -63,7 +63,7 @@ links to the evidence.
   to it, and 16 others the explorer found, were fee-bumped by one account
   (`GA6THKUY…VH7TL`) that no public page names. An agent can't tell from the chain who settled
   its payment. ([tx](https://stellar.expert/explorer/testnet/tx/dfc3744be4c70c3c363d5f7ac50c584cac3e6c1ce114dede6c266f56f9bac582))
-  On mainnet, all 87 payments (the demo's and Nirium's) were fee-bumped by a different single
+  On mainnet, all 93 payments (the demo's and Nirium's) were fee-bumped by a different single
   account, `GA5SXMFJ…IF3M`: one sponsor carries all the mainnet x402 traffic we can see.
 - **A fixed x402 bug is still live in production.** `check` now sends a malformed payment
   (nothing signed). Stellar's demos refuse it cleanly. Nirium's x402 API, on testnet and
@@ -312,7 +312,7 @@ that, the tests swap in fake payers, so **real signing is only exercised by a li
 | Explorer index (`explorer-index`, scheduled workflow) | ✅ Running on GitHub | Every 6 h: `ingest --mode events` from the stored cursor on both networks, `--mode horizon` on mainnet, export, and a commit when payments change (or daily). Database seeded on 2026-12-22 by re-running the 20 Dec scans and passes (`*.source.md`) and kept as the `explorer.sqlite` asset of the `explorer-db` release. No scheduled full scan, so payees outside the registry are found only by one-off scans. First run on GitHub 2026-12-23 00:51 UTC (manual): resumed from the seed's cursors on both networks, nothing new, database uploaded back, under 2 minutes. Its commit path has run on schedule since: 23 Dec 14:09 and 23:21 UTC it committed new snapshots (mainnet 85 → 87, testnet 1,763 → 1,803), and each commit redeployed the live site. |
 | Web `/` (home) | ✅ Real data, recorded | URL field with try-an-example links (the x402 demo and Nirium, testnet and mainnet: the canary's GET endpoints) and a copyable `npx tollbooth-stellar check` line; how it works in three steps; a short slip of the recorded 100/100 x402 payment (`recorded-x402-stellar-demo-pay.json`, linked to its testnet tx and the full report); mainnet headline numbers and the latest payment with its stellar.expert link, from the same snapshot as `/explorer`; a six-question FAQ. Nothing on the page is an illustration. |
 | Web `/check` | ✅ Verified live | Server-side check of the x402 demo (100/100); "Pay on testnet" made a real MPP charge payment (tx `06d1c804…7a92`, 96/100) and, on the live site, a real x402 payment to Stellar's demo (tx [`ac3543b9…4416`](https://stellar.expert/explorer/testnet/tx/ac3543b993e6cc1be7fd20765dda27e6499051027e80b340d5ee08274c3a4416), 100/100, replay rejected; the expiry test is CLI only); share links; SSRF guard refuses private/metadata hosts, checked again at connect time on every request (DNS rebinding); each connection tries every resolved address, IPv6 and IPv4, so a server without IPv6 still reaches dual-stack hosts. The report reads as a slip: score first, then one line per check, failures on top; Check and Pay share one URL field. |
-| Web `/explorer` | ✅ Real data, recorded | Mainnet: 87 x402 payments as of 23 Dec (Horizon backfill of the registered payees, plus the 7-day RPC pass and a 240-ledger scan); testnet: 1,803 (Horizon history of the registered payees since the December 2025 reset, the 7-day RPC pass and a 3,930-ledger scan). Re-indexed every 6 hours. Headline numbers, activity chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. The chart shows payments per day for short ranges and per week for long ones; confidence shown as a word and marks, not a warning colour; rows stack on phones. |
+| Web `/explorer` | ✅ Real data, recorded | Mainnet: 93 x402 payments as of 27 Dec (Horizon backfill of the registered payees, plus the 7-day RPC pass and a 240-ledger scan); testnet: 1,869 as of 28 Dec (Horizon history of the registered payees since the December 2025 reset, the 7-day RPC pass and a 3,930-ledger scan). Re-indexed every 6 hours. Headline numbers, activity chart, top payees/payers, payment list with confidence and reasons, methodology page. Reads a live `classifier serve` if `TOLLBOOTH_EXPLORER_API` is set, else the recorded snapshots. The chart shows payments per day for short ranges and per week for long ones; confidence shown as a word and marks, not a warning colour; rows stack on phones. |
 | Classifier: decode + fingerprints | ✅ Done, unit-tested | stellar-xdr decode (meta V3/V4, fee bumps, muxed). x402 (facilitator/relayer/payee), MPP charge, MPP session open/close by wasm hash. Tested on recorded XDRs incl. false-positive cases. |
 | Classifier: `ingest`, `serve`, `mcp`, `candidates`, `export` | ✅ Verified live | Stellar RPC (`scan` every tx, or `events` for watched payees + channel events) into SQLite, resumable. `--mode horizon` reads the whole history of transfers to the registered payees from Horizon, however old (verified live on mainnet: 79 payments). Run on testnet and mainnet (results above). `classify-tx`/`fetch-tx --horizon` read single older transactions from Horizon (no result meta there, so labels come from the call and its auth entries). Hubble/BigQuery backfill is only a printed plan (no GCP credentials). |
 | npm package `tollbooth-stellar` | ✅ Published, 0.2.0 | `npx tollbooth-stellar` from a clean folder scored the x402 demo 100/100 and the MPP demo 90/100. Install, `validate`, the library import and its types were tested from the tarball. CI packs it on every push and fails if npm has to rewrite the manifest. |
