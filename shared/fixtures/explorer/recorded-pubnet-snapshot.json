@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T20:02:22Z",
+  "generatedAt": "2027-01-01T20:11:39Z",
   "network": "stellar:pubnet",
   "payments": [
     {
@@ -2234,19 +2234,19 @@
     "coverage": [
       {
         "fromLedger": 66016266,
-        "lastRun": "2026-12-31T20:01:56Z",
+        "lastRun": "2027-01-01T20:11:21Z",
         "mode": "events",
-        "runs": 22,
-        "toLedger": 66291156,
+        "runs": 24,
+        "toLedger": 66308547,
         "txsSeen": 231
       },
       {
         "fromLedger": 61575678,
-        "lastRun": "2026-12-31T20:01:58Z",
+        "lastRun": "2027-01-01T20:11:23Z",
         "mode": "horizon",
-        "runs": 24,
+        "runs": 26,
         "toLedger": 66270770,
-        "txsSeen": 2214
+        "txsSeen": 2426
       },
       {
         "fromLedger": 66091074,
